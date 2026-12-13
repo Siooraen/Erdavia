@@ -1,0 +1,107 @@
+enabled: true
+
+limits:
+  friends: 100
+  incoming-requests: 50
+  outgoing-requests: 50
+
+requests:
+  expiration-days: 7
+
+private-message:
+  friend-name-format: "@lang:friend.chat.friend-name-format"
+
+online-notification:
+  toast:
+    enabled: true
+    material: PLAYER_HEAD
+    custom-model-data: 0
+    frame: TASK
+    title: "@lang:friend.notification.toast"
+  chat:
+    enabled: true
+    message: "@lang:friend.notification.chat"
+
+ui:
+  rows: 6
+  time-format: "yyyy-MM-dd HH:mm"
+  player-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+
+  previous-button:
+    enabled: true
+    slot: 45
+    material: ARROW
+    custom-model-data: 0
+    name: "@lang:friend.ui.previous.name"
+    lore: ["@lang:friend.ui.previous.lore"]
+  next-button:
+    enabled: true
+    slot: 53
+    material: ARROW
+    custom-model-data: 0
+    name: "@lang:friend.ui.next.name"
+    lore: ["@lang:friend.ui.next.lore"]
+
+  tabs:
+    friends:
+      slot: 47
+      material: PLAYER_HEAD
+      custom-model-data: 0
+      name: "@lang:friend.ui.tabs.friends.name"
+      lore: ["@lang:friend.ui.tabs.friends.lore"]
+    incoming:
+      slot: 49
+      material: WRITABLE_BOOK
+      custom-model-data: 0
+      name: "@lang:friend.ui.tabs.incoming.name"
+      lore: ["@lang:friend.ui.tabs.incoming.lore"]
+    outgoing:
+      slot: 51
+      material: WRITTEN_BOOK
+      custom-model-data: 0
+      name: "@lang:friend.ui.tabs.outgoing.name"
+      lore: ["@lang:friend.ui.tabs.outgoing.lore"]
+
+  screens:
+    friends:
+      title: "@lang:friend.ui.title.friends"
+      head-name: "@lang:friend.ui.head.friends.name"
+      head-lore:
+        - "@lang:friend.ui.head.friends.status"
+        - "@lang:friend.ui.head.friends.profile"
+        - "@lang:friend.ui.head.friends.class"
+        - "@lang:friend.ui.head.friends.level"
+        - "@lang:friend.ui.head.friends.action"
+    incoming:
+      title: "@lang:friend.ui.title.incoming"
+      head-name: "@lang:friend.ui.head.incoming.name"
+      head-lore:
+        - "@lang:friend.ui.head.incoming.sent-at"
+        - "@lang:friend.ui.head.incoming.expires-at"
+        - "@lang:friend.ui.head.incoming.remaining"
+        - "@lang:friend.ui.head.incoming.action"
+    outgoing:
+      title: "@lang:friend.ui.title.outgoing"
+      head-name: "@lang:friend.ui.head.outgoing.name"
+      head-lore:
+        - "@lang:friend.ui.head.outgoing.sent-at"
+        - "@lang:friend.ui.head.outgoing.expires-at"
+        - "@lang:friend.ui.head.outgoing.remaining"
+        - "@lang:friend.ui.head.outgoing.action"
+
+  delete-confirmation:
+    rows: 3
+    title: "@lang:friend.ui.delete.title"
+    preview-slot: 13
+    confirm:
+      slot: 11
+      material: LIME_CONCRETE
+      custom-model-data: 0
+      name: "@lang:friend.ui.delete.confirm.name"
+      lore: ["@lang:friend.ui.delete.confirm.lore"]
+    cancel:
+      slot: 15
+      material: RED_CONCRETE
+      custom-model-data: 0
+      name: "@lang:friend.ui.delete.cancel.name"
+      lore: ["@lang:friend.ui.delete.cancel.lore"]

@@ -1,0 +1,11 @@
+# Whether Erdavia should replace the server list MOTD.
+enabled: true
+
+# One entry is selected randomly for each server-list ping.
+# Use \\n for a second line. Available placeholders: {online}, {max_players}.
+motds:
+  - '@lang:motd.first'
+  - '@lang:motd.second'
+
+# Set to -1 to keep the server's real maximum player count.
+max-players: -1

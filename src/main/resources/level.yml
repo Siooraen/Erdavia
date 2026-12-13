@@ -1,0 +1,73 @@
+enabled: true
+
+minimum-level: 1
+maximum-level: 100
+
+# Available modes:
+# TABLE: define every current level explicitly under table.
+# FUNCTION: use the built-in LINEAR, QUADRATIC, or EXPONENTIAL strategy.
+# FORMULA: evaluate one custom expression from experience.formula.
+# SEGMENTED: select a custom expression by current-level range.
+#
+# Formula variables: level, next_level, minimum_level, maximum_level, offset,
+# segment_offset, pi, e. Operators: + - * / % ^ and parentheses.
+# Functions: abs, ceil, floor, round, sqrt, min, max, pow.
+experience:
+  mode: SEGMENTED
+  # Used only when mode is FORMULA.
+  formula: "100 + 45 * offset + 5 * offset^2"
+  # Ranges are inclusive and must cover minimum-level through maximum-level - 1
+  # exactly once. segment_offset starts at zero in every segment.
+  segments:
+    - min-level: 1
+      max-level: 20
+      formula: "100 + 35 * segment_offset + 4 * segment_offset^2"
+    - min-level: 21
+      max-level: 50
+      formula: "1000 + 90 * segment_offset + 7 * segment_offset^2"
+    - min-level: 51
+      max-level: 99
+      formula: "10000 * pow(1.08, segment_offset)"
+  # Used only when mode is FUNCTION.
+  function:
+    type: QUADRATIC
+    base: 100.0
+    increment: 50.0
+    linear: 45.0
+    quadratic: 5.0
+    multiplier: 1.15
+  # Used only when mode is TABLE; TABLE must contain every required current level.
+  table:
+    1: 100
+
+vanilla-bar:
+  enabled: true
+  capture-vanilla-experience: true
+  max-level-progress: 1.0
+
+# effects execute for every level crossed. levels.<target> appends extra effects
+# only when that target level is reached. Available placeholders:
+# {old-level}, {level}, {experience}, {required}.
+level-up:
+  effects:
+    - type: MESSAGE
+      text: "@lang:level.effects.message"
+    - type: TITLE
+      title: "@lang:level.effects.title"
+      subtitle: "@lang:level.effects.subtitle"
+      fade-in: 10
+      stay: 50
+      fade-out: 10
+    - type: ACTIONBAR
+      text: "@lang:level.effects.actionbar"
+  levels:
+    10:
+      - type: MESSAGE
+        text: "@lang:level.effects.level-10"
+    50:
+      - type: TITLE
+        title: "@lang:level.effects.level-50-title"
+        subtitle: "@lang:level.effects.level-50-subtitle"
+        fade-in: 10
+        stay: 70
+        fade-out: 20

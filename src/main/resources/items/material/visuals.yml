@@ -1,0 +1,15 @@
+# Range values are consumed by the existing crafting system.
+items:
+  visuals_material:
+    name: "@lang:item-visuals.examples.material"
+    description: ["@lang:item-visuals.examples.lore"]
+    display-template: default
+    material: PAPER
+    rarity: UNIQUE
+    custom-model-data: 31007
+    generate-uuid: false
+    requirements: { level: 10, classes: [], skills: {} }
+    properties:
+      damage: { fixed: false, min: 5, max: 7 }
+      health: { fixed: true, value: 10 }
+      mana_cost: { fixed: false, min: -12, max: -4 }

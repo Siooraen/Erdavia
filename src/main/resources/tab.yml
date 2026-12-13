@@ -1,0 +1,31 @@
+enabled: true
+
+# Four columns require the vanilla maximum of twenty rows per column.
+rows: 20
+refresh-ticks: 20
+
+# default: use the client-generated avatar; gray: use the bundled signed gray texture.
+synthetic-avatar: default
+
+columns:
+  server:
+    title: "@lang:tab.columns.server"
+    player-format: "{name}"
+    empty-lines: []
+  friends:
+    title: "@lang:tab.columns.friends"
+    player-format: "{name}"
+    empty-lines:
+      - "@lang:tab.empty.friends"
+  party:
+    title: "@lang:tab.columns.party"
+    player-format: "{name}"
+    empty-lines:
+      - "@lang:tab.empty.party.1"
+      - "@lang:tab.empty.party.2"
+      - "@lang:tab.empty.party.3"
+  guild:
+    title: "@lang:tab.columns.guild"
+    player-format: "{name}"
+    empty-lines:
+      - "@lang:tab.empty.guild"

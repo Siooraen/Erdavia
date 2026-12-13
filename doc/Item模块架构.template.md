@@ -1,0 +1,306 @@
+# Erdavia Item 模块架构（@VERSION@）
+
+## 资源包展示扩展（2026-10-23）
+
+新增 `ItemVisualSettings` 与 `ItemVisuals`，配置位于 `item-visuals.yml`。已有领域对象与属性算法不变：`ItemLoreRenderer` 生成本地化数值行，`ItemVisuals` 解析 `[icon:key]`、按像素宽度换行和分页，`ItemViewRenderer` 给客户端副本设置 `tooltip_style`，`ItemPacketProjector` 沿用现有发包路径。`ItemListener` 使用观看者语言计算实际页数。创造模式清理副本时同时清除客户端外框组件。
+
+资源包提供七品质九宫格 Tooltip、64 个私用字形、原生 CustomModelData 范围映射；普通文本使用原版字体。完整安装、已实现边界和源码映射见工作区 `docs/资源包接入说明.md`。当前未实现独立 HTML AST、固定五列需求或任意区块保持跨页；原型研究文档中的这些设想不能当作已有功能。
+
+
+> 本文档是 Item 模块的架构源文档，由 Gradle 在构建时复制生成 `Item模块架构.md`。配置结构以源码和 `src/main/resources/item.yml` 为准。
+
+## 1. 设计目标
+
+Item 模块将“服务端保存的数据”和“玩家看到的物品外观”彻底分离：
+
+```text
+ItemStack Component 数据
+        ↓
+ManagedItemData
+        ↓
+ItemDefinition / CraftedItemData
+        ↓
+分类、模板、分页、玩家状态
+        ↓
+ItemLoreRenderer
+        ↓
+ItemViewRenderer
+        ↓
+26.1 Component 发包投影
+        ↓
+玩家客户端
+```
+
+服务端原始物品只保存物品 ID、UUID、鉴定状态、Roll、制作数据等内部数据。Name、Lore、未鉴定材质和 CustomModelData 均属于客户端投影，不写回服务端权威物品，因此玩家切换语言、等级变化、职业变化或翻页时可以实时更新。
+
+模块不在配置中任意声明新的物品大类。可扩展点由 Kotlin 枚举和类型处理器固定，配置只负责创建具体物品和选择模板。
+
+## 2. 类型层次
+
+```text
+ItemCategory
+├── EQUIPMENT
+│   └── EquipmentCategory
+│       ├── WEAPON
+│       │   ├── BOW
+│       │   ├── SPEAR
+│       │   ├── SWORD
+│       │   ├── WAND
+│       │   ├── DAGGER
+│       │   ├── TOTEM
+│       │   └── CROSSBOW
+│       ├── ARMOR
+│       │   ├── HELMET
+│       │   ├── CHESTPLATE
+│       │   ├── LEGGINGS
+│       │   └── BOOTS
+│       └── ACCESSORY
+│           ├── NECKLACE
+│           ├── BRACELET
+│           └── RING
+└── MATERIAL
+```
+
+`EquipmentKind.category` 是唯一可信的细分类型来源。物品文件可以写 `equipment.category` 用于可读性和校验；省略时系统根据 `equipment.type` 推导。若两者不一致，物品拒绝加载。
+
+### 2.1 武器
+
+武器拥有 `attack-speed`。它的值必须存在于 `item.yml/attack-speeds`，例如 `VERY_SLOW`、`NORMAL` 或 `FAST`。模板中使用 `{attack-speed}` 显示攻击速度。非武器没有攻击速度；即使模板共用同一行，渲染器也会自动省略包含 `{attack-speed}` 的整行。
+
+### 2.2 装备和饰品
+
+Armor 使用头盔、胸甲、护腿、鞋子；Accessory 使用项链、手镯、戒指。它们与武器共享基础属性、需求、Stats、鉴定和描述模板，但不显示攻击速度行。
+
+### 2.3 材料
+
+材料不能鉴定，也没有 `stats` 或 `identification` 节点，只使用 `properties`。`properties` 的格式与装备 Stats 相同，支持 `fixed/value` 或 `min/max`，但材料不会生成鉴定百分比。材料使用独立的 `templates.material`，因此可以与装备共用占位符体系，又能保持自己的属性展示顺序。
+
+## 3. 具体物品文件
+
+一个 YAML 文件可以包含任意数量的物品，文件名只用于组织，不参与物品 ID 解析。具体物品不再写顶层 `lore`；所有玩家可见 Lore 都来自模板的 `pages`。
+
+### 3.1 Equipment 示例
+
+```yaml
+items:
+  ember_sword:
+    name: "@lang:item.catalog.ember-sword"
+    description:
+      - "@lang:item.catalog.weapon-lore"
+    material: IRON_SWORD
+    rarity: LEGENDARY
+    custom-model-data: 12001
+    generate-uuid: true
+    equipment:
+      type: SWORD
+      category: WEAPON
+      attack-speed: FAST
+    requires-identification: true
+    requirements:
+      level: 35
+      classes: [WARRIOR, MAGE]
+      skills:
+        STRENGTH: 24
+    base-stats:
+      physical_damage: 48
+      magic_damage: 12
+    stats:
+      damage:
+        fixed: false
+        min: 12
+        max: 27
+      mana_cost:
+        fixed: false
+        min: -18
+        max: -8
+    identification:
+      identified:
+        override: false
+        template: default
+      unidentified:
+        override: false
+        template: default
+```
+
+无需鉴定的物品可以省略 `identification`，只保留 `identified` 的模板选择方式：
+
+```yaml
+items:
+  oracle_ring:
+    name: "@lang:item.catalog.oracle-ring"
+    material: PAPER
+    rarity: RARE
+    equipment:
+      type: RING
+      category: ACCESSORY
+    requires-identification: false
+    display-template: compact
+    stats:
+      mana_regen:
+        fixed: true
+        value: 5
+```
+
+Armor 和 Accessory 不需要写 `attack-speed`。即使全局 identified 模板中包含 `{attack-speed}`，该行也不会出现在客户端 Lore 中。
+
+### 3.2 Material 示例
+
+```yaml
+items:
+  refined_arcane_dust:
+    name: "@lang:item.examples.dust-name"
+    description:
+      - "@lang:item.examples.dust-lore"
+    material: GLOWSTONE_DUST
+    rarity: RARE
+    custom-model-data: 30001
+    generate-uuid: false
+    display-template: default
+    properties:
+      damage:
+        fixed: false
+        min: 5
+        max: 7
+      mana_regen:
+        fixed: true
+        value: 5
+```
+
+材料的 `generate-uuid: false` 时可以自然堆叠。若某一个材料需要独立追踪，只需在该具体物品覆盖为 `true`，不需要改变材料类型的默认行为。
+
+## 4. Description 规则
+
+`description` 是独立于属性区的说明文本，适用于 Weapon、Armor、Accessory 和 Material。可以写成：
+
+```yaml
+# 使用 item.yml/description/default
+description: true
+
+# 明确关闭
+description: false
+
+# 直接写多语言引用或普通文本
+description:
+  - "@lang:item.custom.example.description.0"
+
+# 显式控制开关和内容
+description:
+  enabled: true
+  lines:
+    - "@lang:item.custom.example.description.0"
+```
+
+完全省略 `description` 时，使用 `item.yml/description.enabled` 和 `item.yml/description.default`。因此可以用一个全局开关让所有没有描述的物品自动获得统一说明；单个物品仍可用 `description: false` 关闭。
+
+## 5. 模板和分页
+
+模板位于 `item.yml`：
+
+```yaml
+templates:
+  identified:
+    default:
+      name: "{rarity-color}{name}"
+      pages:
+        - lore:
+            - "{attack-speed}"
+            - "{base-stats}"
+            - "{stats}"
+            - "{requirements}"
+        - lore:
+            - "{description}"
+  material:
+    default:
+      name: "{rarity-color}{name}"
+      pages:
+        - lore:
+            - "{properties}"
+            - "{requirements}"
+        - lore:
+            - "{description}"
+```
+
+每一页是一个 `lore` 列表。模板决定基础属性、Stats、需求、稀有度、UUID 和描述的顺序；具体物品只提供数据，不再复制 Lore 排版。identified/unidentified 允许使用模板，也允许使用 `override: true` 提供物品专用的 `name` 和 `pages`。当使用模板时，物品不拥有独立语言节点；编辑器切换回模板会清理所有语言中的 override 文本。
+
+玩家鼠标悬停在物品上按 `F` 时，Bukkit 会产生 `SWAP_OFFHAND` 点击事件。ItemListener 更新 `ItemPageState`，随后 ItemModule 重新发送当前物品投影。页码状态按玩家和物品数据隔离，退出服务器时清理；没有 UUID 的材料使用物品 ID 和制作类型作为短期键。
+
+## 6. 占位符
+
+### 6.1 公共占位符
+
+| 占位符 | 作用 |
+| --- | --- |
+| `{name}` / `{id}` | 物品名称、物品 ID |
+| `{rarity}` / `{rarity-id}` / `{rarity-color}` | 稀有度文本、ID、颜色 |
+| `{category}` / `{category-id}` | `EQUIPMENT` 或 `MATERIAL` |
+| `{equipment-type}` / `{equipment-type-id}` | 武器、装备或饰品的具体类型 |
+| `{equipment-category}` / `{equipment-category-id}` | `WEAPON`、`ARMOR`、`ACCESSORY` |
+| `{attack-speed}` | 武器攻击速度；非武器所在行自动隐藏 |
+| `{uuid}` | UUID；没有 UUID 的物品所在行自动隐藏 |
+| `{custom-model-data}` | 物品 CustomModelData |
+| `{identified}` / `{rerolls}` | 鉴定状态、重复鉴定次数；`rerolls` 为 `Int?`，不可鉴定物品没有该占位符值 |
+| `{description}` | 展开 description，每行生成一行 Lore；`{lore}` 仅作为兼容别名 |
+| `{requirements}` | 按 `requirements.display.lore` 的顺序展开需求 |
+| `{base-stats}` / `{all-base-stats}` | 按 `display.base-stats` 或 `base-stat-line` 展开固定基础属性 |
+| `{stats}` / `{all-stats}` | 按 `display.stats` 或 `stat-line` 展开鉴定词条 |
+| `{properties}` | 按 `material-property-line` 展开材料属性 |
+| `{overall%}` | 所有非 fixed 词条实际数值品质百分比的平均值 |
+
+### 6.2 动态 Stats 占位符
+
+对 `damage`、`health`、`mana_regen` 等 `item.yml/stats` 中存在的 ID，可以直接使用：
+
+```text
+{damage}       实际显示值，例如 +5/s
+{damage%}      该词条相对真实 min/max 的品质百分比
+{damage-min}   配置的最小值
+{damage-max}   配置的最大值
+```
+
+`fixed: true` 的词条只填写 `value`，其品质为 100%，但不会参与 `{overall%}` 平均值。百分比词条内部仍使用浮点数，显示时转换为整数并附加 `value-suffix`；例如内部 `0.44` 可以显示为 `+44%`。普通词条也可以配置后缀，如 `5/s - 7/s`。
+
+`reverse-color: true` 会同时反转颜色和品质方向：负数绝对值越大越好。未反转时，负数绝对值越小品质越高。正负号、颜色和后缀由 `display.value-colors`、词条 `value-suffix` 与 `reverse-color` 共同控制。
+
+### 6.3 Base Stats 占位符
+
+基础属性是固定数值，不参与鉴定百分比：
+
+```text
+{base-stats}                 使用 display.base-stats 模板
+{all-base-stats}             按 base-stat-line 输出所有基础属性
+{base-health}                输出 health 基础属性
+{base-physical_damage}       输出 physical_damage 基础属性
+```
+
+基础属性只支持纯数值后缀，适合物理伤害、魔法伤害、生命、防御等武器和装备固定面板属性。
+
+## 7. 鉴定与发包
+
+鉴定状态、Roll 和 rerolls 写入 26.1 Component 数据，`ItemDataCodec.SCHEMA_VERSION` 固定为 `1`。鉴定器不会修改玩家看到的 Lore；鉴定完成后重新发送库存、光标和装备栏中的客户端投影。发包监听覆盖容器槽位、容器内容、光标、装备栏、村民交易和交易市场物品。
+
+未鉴定模板可以独立设置 `material` 和 `custom-model-data`。鉴定动画使用配置中的分段 easing 和随机不重复材质帧，但这些动画帧只存在于客户端展示，不会污染物品的原始材质或内部数据。
+
+## 8. Crafted 物品
+
+Craft 模块通过动态 `CraftedItemData` 复用 EquipmentItemDefinition 的渲染器。制作结果的稀有度为 `CRAFTED`，属性由材料 properties 合并并按范围随机。`craft.yml/display.templates` 使用与普通物品相同的 `pages` 模板；武器模板可配置 `attack-speed`，Armor 和 Accessory 不显示该字段。制作所得物品仍支持 `{damage%}`、`{overall%}`、`{description}` 和分页。
+
+## 9. 管理员编辑器
+
+`/item manage` 使用箱子 UI 浏览 `items/equipment` 与 `items/material`，可以编辑：
+
+- 公共名称、description、材质、稀有度、CustomModelData、UUID 开关；
+- Equipment 的类型、武器攻击速度、是否鉴定、identified/unidentified 模板或 override；
+- override 的名称、分页数量、每页 Lore、未鉴定材质和 CustomModelData；
+- 基础属性、Stats/Properties 的 fixed/value/min/max；
+- 等级、职业和技能点需求；
+- Material 的独立 display-template。
+
+所有写入由 `ItemAdminEditorService` 作为事务执行：先修改内存中的 YAML 与全部语言文件，保存后只重新解析当前物品。解析失败会恢复修改前的文件内容。模板模式不创建 per-item 语言节点；从 override 切换到模板时，identified/unidentified 的全部语言节点会一并删除。
+
+## 10. 性能和一致性
+
+- ItemDefinition、ItemSettings 使用原子引用，读取路径不加锁。
+- 游戏内编辑只刷新当前定义，不递归重载全部物品；语言变化只刷新语言快照。
+- 物品栏事件使用合并的一 tick 刷新，避免拖拽产生大量重复发包。
+- 通过 `ItemPageState` 保存短期翻页状态，不把页码写入物品或玩家存档。
+- 原始 ItemStack 永远保留内部 Lore；客户端投影由 packet projector 临时生成，避免创造模式、堆叠和移动物品时把可见 Lore 写回服务端。

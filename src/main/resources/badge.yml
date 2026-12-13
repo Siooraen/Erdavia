@@ -1,0 +1,122 @@
+enabled: true
+
+defaults:
+  name: "@lang:badge.defaults.name"
+  lore:
+    - "@lang:badge.defaults.lore"
+  rarity: COMMON
+  obtain-method: "@lang:badge.defaults.obtain-method"
+  # 0 means no CustomModelData. Badge display items always use PAPER.
+  custom-model-data: 0
+
+input:
+  # Language tokens let each player use the word shown in their selected language.
+  cancel-word: "@lang:common.input.cancel-word"
+  clear-word: "@lang:common.input.clear-word"
+  # Use this separator to enter multiple lore lines in one chat message.
+  lore-separator: "|"
+
+# Lore rendered on every badge PAPER item. {lore} expands to all lore lines.
+display:
+  lore:
+    - "{lore}"
+    - ""
+    - "@lang:badge.display.rarity"
+    - "@lang:badge.display.obtain-method"
+    - "@lang:badge.display.id"
+  # Appended only in the administrator badge list and editor preview.
+  admin-lore:
+    - ""
+    - "@lang:badge.display.admin-click"
+
+rarities:
+  COMMON:
+    display-name: "@lang:badge.rarities.COMMON"
+    color: "&f"
+  RARE:
+    display-name: "@lang:badge.rarities.RARE"
+    color: "&9"
+  EPIC:
+    display-name: "@lang:badge.rarities.EPIC"
+    color: "&5"
+  LEGENDARY:
+    display-name: "@lang:badge.rarities.LEGENDARY"
+    color: "&6"
+
+ui:
+  admin-list:
+    title: "@lang:badge.ui.admin-title"
+    rows: 6
+    slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    previous-slot: 45
+    add-slot: 49
+    close-slot: 48
+    next-slot: 53
+  owned-list:
+    title: "@lang:badge.ui.owned-title"
+    rows: 6
+    slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    previous-slot: 45
+    close-slot: 49
+    next-slot: 53
+  player-list:
+    title: "@lang:badge.ui.player-title-badge"
+    rows: 6
+    slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    previous-slot: 45
+    close-slot: 49
+    next-slot: 53
+  editor:
+    title: "@lang:badge.ui.editor-title"
+    rows: 6
+    preview-slot: 13
+    name-slot: 28
+    lore-slot: 30
+    rarity-slot: 32
+    obtain-slot: 34
+    custom-model-data-slot: 36
+    players-slot: 39
+    delete-slot: 41
+    back-slot: 43
+
+  materials:
+    add: LIME_DYE
+    previous: ARROW
+    next: ARROW
+    close: BARRIER
+    name: NAME_TAG
+    lore: WRITABLE_BOOK
+    rarity: NETHER_STAR
+    obtain: TRIPWIRE_HOOK
+    custom-model-data: PAPER
+    players: PLAYER_HEAD
+    delete: LAVA_BUCKET
+    back: ARROW
+    confirm: RED_CONCRETE
+    cancel: LIME_CONCRETE
+    player: PLAYER_HEAD
+
+  texts:
+    add: "@lang:badge.ui.add"
+    previous: "@lang:common.buttons.previous"
+    next: "@lang:common.buttons.next"
+    close: "@lang:common.buttons.close"
+    edit-name: "@lang:badge.ui.edit-name"
+    edit-lore: "@lang:badge.ui.edit-lore"
+    edit-rarity: "@lang:badge.ui.edit-rarity"
+    edit-obtain: "@lang:badge.ui.edit-obtain"
+    edit-custom-model-data: "@lang:badge.ui.edit-model"
+    manage-players: "@lang:badge.ui.manage-players"
+    delete: "@lang:badge.ui.delete"
+    back: "@lang:common.buttons.back"
+    confirm-delete: "@lang:badge.ui.confirm-delete"
+    cancel-delete: "@lang:badge.ui.cancel-delete"
+
+badges:
+  welcome:
+    name: "@lang:badge.examples.welcome-name"
+    lore:
+      - "@lang:badge.examples.welcome-lore"
+    rarity: COMMON
+    obtain-method: "@lang:badge.examples.welcome-obtain"
+    custom-model-data: 0

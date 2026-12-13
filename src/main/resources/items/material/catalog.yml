@@ -1,0 +1,82 @@
+# Material requirements become minimum requirements on crafted equipment.
+# Numeric requirements merge by maximum; non-empty class sets intersect.
+items:
+  swift_fiber:
+    name: "@lang:item.catalog.swift-fiber"
+    description: ["@lang:item.catalog.material-lore"]
+    display-template: default
+    material: RABBIT_HIDE
+    rarity: COMMON
+    custom-model-data: 12001
+    generate-uuid: false
+    requirements:
+      level: 12
+      classes: []
+      skills: { AGILITY: 8 }
+    properties:
+      walk_speed: { fixed: false, min: 2, max: 5 }
+
+  titan_ore:
+    name: "@lang:item.catalog.titan-ore"
+    description: ["@lang:item.catalog.material-lore"]
+    display-template: default
+    material: RAW_IRON
+    rarity: RARE
+    custom-model-data: 12002
+    generate-uuid: false
+    requirements:
+      level: 30
+      classes: [WARRIOR]
+      skills: { STRENGTH: 20, VITALITY: 12 }
+    properties:
+      damage: { fixed: false, min: 7, max: 13 }
+      health: { fixed: false, min: 20, max: 38 }
+
+  sage_ink:
+    name: "@lang:item.catalog.sage-ink"
+    description: ["@lang:item.catalog.material-lore"]
+    display-template: default
+    material: INK_SAC
+    rarity: RARE
+    custom-model-data: 12003
+    generate-uuid: false
+    requirements:
+      level: 26
+      classes: [MAGE]
+      skills: { INTELLIGENCE: 18 }
+    properties:
+      mana_regen: { fixed: false, min: 4, max: 9 }
+      mana_cost: { fixed: false, min: -15, max: -7 }
+
+  assassin_venom:
+    name: "@lang:item.catalog.assassin-venom"
+    description: ["@lang:item.catalog.material-lore"]
+    display-template: default
+    material: SPIDER_EYE
+    rarity: LEGENDARY
+    custom-model-data: 12004
+    generate-uuid: true
+    requirements:
+      level: 38
+      classes: [ASSASSIN]
+      skills: { AGILITY: 22, DEXTERITY: 22 }
+    properties:
+      damage: { fixed: false, min: 12, max: 21 }
+      walk_speed: { fixed: true, value: 4 }
+
+  celestial_core:
+    name: "@lang:item.catalog.celestial-core"
+    description: ["@lang:item.catalog.material-lore"]
+    display-template: default
+    material: HEART_OF_THE_SEA
+    rarity: MYTHIC
+    custom-model-data: 12005
+    generate-uuid: true
+    requirements:
+      level: 55
+      classes: [SHAMAN, MAGE]
+      skills: { INTELLIGENCE: 32, VITALITY: 20 }
+    properties:
+      damage: { fixed: false, min: 14, max: 26 }
+      health: { fixed: false, min: 28, max: 52 }
+      mana_regen: { fixed: false, min: 7, max: 14 }

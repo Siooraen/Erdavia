@@ -1,0 +1,199 @@
+enabled: true
+minimum-price: 1
+maximum-price: 9000000000000000
+maximum-listings-per-player: 20
+
+ui:
+  rows: 6
+  title: "@lang:trademarket.ui.title"
+  mine-title: "@lang:trademarket.ui.mine-title"
+  filter-title: "@lang:trademarket.ui.filter-title"
+  purchase-title: "@lang:trademarket.ui.purchase-title"
+  cancel-title: "@lang:trademarket.ui.cancel-title"
+  listing-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
+  action-slots:
+    previous: 45
+    sort: 46
+    filters: 47
+    mine: 48
+    balance: 49
+    search: 50
+    clear: 51
+    close: 52
+    next: 53
+  filter-slots:
+    type: 10
+    minimum-level: 12
+    maximum-level: 14
+    class: 16
+    skill: 28
+    minimum-skill: 30
+    maximum-skill: 32
+    reset: 45
+    back: 49
+  confirmation-slots:
+    preview: 13
+    confirm: 29
+    cancel: 33
+  sounds:
+    previous: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    next: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    close: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    sort: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    search: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filters: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    mine: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    balance: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    clear: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    back: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    confirm-purchase: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    confirm-cancel: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-type: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-min-level: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-max-level: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-class: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-skill: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-min-skill: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-max-skill: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+    filter-reset: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+  buttons:
+    previous:
+      material: ARROW
+      name: "@lang:common.buttons.previous"
+      lore: []
+    next:
+      material: ARROW
+      name: "@lang:common.buttons.next"
+      lore: []
+    close:
+      material: BARRIER
+      name: "@lang:common.buttons.close"
+      lore: []
+    back:
+      material: OAK_DOOR
+      name: "@lang:common.buttons.back"
+      lore: []
+    sort:
+      material: HOPPER
+      name: "@lang:trademarket.buttons.sort-name"
+      lore:
+        - "@lang:trademarket.buttons.sort-lore"
+    search:
+      material: NAME_TAG
+      name: "@lang:trademarket.buttons.search-name"
+      lore:
+        - "@lang:trademarket.buttons.search-lore"
+    filters:
+      material: COMPARATOR
+      name: "@lang:trademarket.buttons.filters-name"
+      lore:
+        - "@lang:trademarket.buttons.filters-lore"
+    mine:
+      material: CHEST
+      name: "@lang:trademarket.buttons.mine-name"
+      lore:
+        - "@lang:trademarket.buttons.mine-lore"
+    balance:
+      material: GOLD_INGOT
+      name: "@lang:trademarket.buttons.balance-name"
+      lore:
+        - "@lang:trademarket.buttons.balance-lore"
+    clear:
+      material: MILK_BUCKET
+      name: "@lang:trademarket.buttons.clear-name"
+      lore:
+        - "@lang:trademarket.buttons.clear-lore"
+    confirm-purchase:
+      material: LIME_CONCRETE
+      name: "@lang:trademarket.buttons.confirm-purchase-name"
+      lore:
+        - "@lang:trademarket.buttons.confirm-purchase-lore"
+    confirm-cancel:
+      material: RED_CONCRETE
+      name: "@lang:trademarket.buttons.confirm-cancel-name"
+      lore:
+        - "@lang:trademarket.buttons.confirm-cancel-lore"
+    filter-type:
+      material: ITEM_FRAME
+      name: "@lang:trademarket.buttons.filter-type-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-cycle-lore"
+    filter-min-level:
+      material: EXPERIENCE_BOTTLE
+      name: "@lang:trademarket.buttons.filter-min-level-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-input-lore"
+    filter-max-level:
+      material: EXPERIENCE_BOTTLE
+      name: "@lang:trademarket.buttons.filter-max-level-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-input-lore"
+    filter-class:
+      material: WRITABLE_BOOK
+      name: "@lang:trademarket.buttons.filter-class-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-cycle-lore"
+    filter-skill:
+      material: NETHER_STAR
+      name: "@lang:trademarket.buttons.filter-skill-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-cycle-lore"
+    filter-min-skill:
+      material: REDSTONE
+      name: "@lang:trademarket.buttons.filter-min-skill-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-input-lore"
+    filter-max-skill:
+      material: GLOWSTONE_DUST
+      name: "@lang:trademarket.buttons.filter-max-skill-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-value-lore"
+        - "@lang:trademarket.buttons.filter-input-lore"
+    filter-reset:
+      material: SPONGE
+      name: "@lang:trademarket.buttons.filter-reset-name"
+      lore:
+        - "@lang:trademarket.buttons.filter-reset-lore"
+
+display:
+  date-time-pattern: "yyyy-MM-dd HH:mm"
+  listing-lore:
+    - "@lang:trademarket.display.separator"
+    - "@lang:trademarket.display.seller"
+    - "@lang:trademarket.display.price"
+    - "@lang:trademarket.display.created-at"
+    - "@lang:trademarket.display.buy-action"
+  mine-listing-lore:
+    - "@lang:trademarket.display.separator"
+    - "@lang:trademarket.display.price"
+    - "@lang:trademarket.display.created-at"
+    - "@lang:trademarket.display.cancel-action"
+
+messages:
+  disabled: "@lang:trademarket.messages.disabled"
+  invalid-price: "@lang:trademarket.messages.invalid-price"
+  empty-hand: "@lang:trademarket.messages.empty-hand"
+  unmanaged-item: "@lang:trademarket.messages.unmanaged-item"
+  listing-limit: "@lang:trademarket.messages.listing-limit"
+  listed: "@lang:trademarket.messages.listed"
+  listing-missing: "@lang:trademarket.messages.listing-missing"
+  own-listing: "@lang:trademarket.messages.own-listing"
+  insufficient-funds: "@lang:trademarket.messages.insufficient-funds"
+  seller-maximum: "@lang:trademarket.messages.seller-maximum"
+  seller-missing: "@lang:trademarket.messages.seller-missing"
+  purchase-success: "@lang:trademarket.messages.purchase-success"
+  item-sold: "@lang:trademarket.messages.item-sold"
+  cancelled: "@lang:trademarket.messages.cancelled"
+  not-owner: "@lang:trademarket.messages.not-owner"
+  storage-failure: "@lang:trademarket.messages.storage-failure"
+  invalid-number: "@lang:trademarket.messages.invalid-number"
+  input-cancelled: "@lang:trademarket.messages.input-cancelled"
+  input-cancel-hint: "@lang:trademarket.messages.input-cancel-hint"
+  name-prompt: "@lang:trademarket.messages.name-prompt"
+  number-prompt: "@lang:trademarket.messages.number-prompt"

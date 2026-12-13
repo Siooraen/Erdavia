@@ -1,0 +1,8 @@
+enabled: true
+
+# New players receive this balance. Existing test data must explicitly contain currency.
+default-balance: 1000
+maximum-balance: 9000000000000000
+
+display-name: "@lang:currency.name"
+symbol: "@lang:currency.symbol"

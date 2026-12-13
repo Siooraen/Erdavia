@@ -1,0 +1,49 @@
+# A file may define any number of material items. The filename has no semantic meaning.
+items:
+  refined_arcane_dust:
+    name: "@lang:item.examples.dust-name"
+    description:
+      - "@lang:item.examples.dust-lore"
+    material: GLOWSTONE_DUST
+    rarity: RARE
+    custom-model-data: 0
+    display-template: default
+    generate-uuid: false
+    requirements:
+      level: 20
+      classes: [MAGE]
+      skills:
+        INTELLIGENCE: 12
+    # Material properties are never rolled and cannot use identification percentages.
+    properties:
+      damage:
+        fixed: false
+        min: 5
+        max: 7
+      mana_regen:
+        fixed: true
+        value: 5
+      # Both negative endpoints keep their signs and use the reversed beneficial color.
+      mana_cost:
+        fixed: false
+        min: -12
+        max: -5
+
+  sturdy_binding:
+    name: "@lang:item.examples.binding-name"
+    description:
+      enabled: false
+    material: STRING
+    rarity: COMMON
+    display-template: default
+    generate-uuid: false
+    requirements:
+      level: 10
+      classes: []
+      skills:
+        VITALITY: 8
+    properties:
+      health:
+        fixed: false
+        min: 18
+        max: 30

@@ -1,0 +1,111 @@
+# Master switch for the basic module.
+enabled: true
+
+custom-help:
+  - '@lang:basic.help.title'
+  - '@lang:basic.help.basic'
+  - '@lang:basic.help.language'
+
+# Empty disables the vanilla death message. Supports {player} and Cres-compatible @p.
+death-message: ''
+
+void-protect: true
+void-protect-min-y: 0.0
+first-join-to-spawn: true
+respawn-at-spawn: true
+
+# Disabled by default because enabling this turns the server into an adventure-style world.
+prevent-block-break-non-bypass: false
+colored-signs: true
+projectile-cleanup: true
+
+allow-craft: true
+allow-craft-display: true
+
+# Players with erdavia.basic.bypass bypass these restrictions.
+block-inventory:
+  - BEACON
+  - ANVIL
+  - BREWING
+  - WORKBENCH
+  - ENCHANTING
+  - STONECUTTER
+  - GRINDSTONE
+  - LOOM
+  - CARTOGRAPHY
+  - FURNACE
+  - BLAST_FURNACE
+  - SMOKER
+  - SMITHING
+
+# A trailing '?' performs a contains match, matching Cres behavior.
+block-interact:
+  - TRAPDOOR?
+  - TRAP_DOOR?
+  - ANVIL?
+  - NOTE_BLOCK
+  - CAMPFIRE
+  - SOUL_CAMPFIRE
+  - HOPPER
+  - COMPOSTER
+  - ENDER_CHEST
+  - LODESTONE
+  - RESPAWN_ANCHOR
+  - TNT
+
+block-features:
+  - BREED
+  - LEAVES_DECAY
+  - ENTITY_CHANGE_BLOCK
+  - FARMLAND_PHYSICAL
+  - HANGING_BREAK
+  - ENTITY_EXPLODE
+  - BLOCK_EXPLODE
+  - RAID
+  - GROW
+  - SPREAD
+
+block-teleport:
+  - NETHER_PORTAL
+  - ENDER_PEARL
+  - END_GATEWAY
+  - END_PORTAL
+
+# When enabled, non-bypass players only see and execute commands in this list.
+command-filter:
+  enabled: false
+  blocked-message: '@lang:basic.command-filter.blocked'
+  allowed-commands:
+    - ehelp
+    - erdaviahelp
+    - erdavia
+    - erd
+    - msg
+    - tell
+    - reply
+    - r
+    - w
+    - ignore
+    - ignorelist
+    - nickname
+    - nick
+    - badge
+    - badges
+    - medals
+    - item
+    - identify
+    - identifier
+    - language
+    - lang
+    - craft
+    - workbench
+    - level
+    - lvl
+    - profile
+    - attributes
+    - money
+    - balance
+    - currency
+    - market
+    - trademarket
+    - tm

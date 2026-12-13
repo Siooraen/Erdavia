@@ -1,0 +1,327 @@
+enabled: true
+
+description:
+  enabled: true
+  default:
+    - "@lang:item.description.default"
+
+attack-speeds:
+  VERY_SLOW: "@lang:item.attack-speeds.VERY_SLOW"
+  SLOW: "@lang:item.attack-speeds.SLOW"
+  NORMAL: "@lang:item.attack-speeds.NORMAL"
+  FAST: "@lang:item.attack-speeds.FAST"
+  VERY_FAST: "@lang:item.attack-speeds.VERY_FAST"
+
+admin-browser:
+  enabled: true
+  # All browser paths are relative to plugins/Erdavia/items. The implementation
+  # resolves this root and every selected file to canonical absolute paths before access.
+  input:
+    lore-separator: "|"
+  # New entries are immediately valid and can then be refined in their YAML file.
+  defaults:
+    material: PAPER
+    rarity: COMMON
+    equipment-type: SWORD
+    base-stat: physical_damage
+    stat: damage
+    identified-template: default
+    unidentified-template: default
+    material-template: default
+
+# item.yml only owns global rendering, rarity/stat metadata and identifier UI.
+# Item categories are fixed in code. Concrete items live in items/equipment and items/material.
+identifier:
+  enabled: true
+  command-enabled: true
+  npc:
+    enabled: true
+    name: "@lang:item.identifier.npc-name"
+  ui:
+    title: "@lang:item.identifier.title"
+    input-slots: [0, 1, 2, 3, 4, 5, 6, 7]
+    start-button:
+      material: ANVIL
+      custom-model-data: 0
+      name: "@lang:item.identifier.start-name"
+      lore:
+        - "@lang:item.identifier.start-lore"
+    running-button:
+      material: CLOCK
+      custom-model-data: 0
+      name: "@lang:item.identifier.running-name"
+      lore:
+        - "@lang:item.identifier.running-lore"
+  animation:
+    interval:
+      segments:
+        - duration-ticks: 30
+          start-ticks: 2
+          end-ticks: 4
+          easing: LINEAR
+        - duration-ticks: 30
+          start-ticks: 4
+          end-ticks: 10
+          easing: EASE_IN
+    item-name: "@lang:item.identifier.animation-name"
+    item-lore: []
+    frames:
+      - material: PAPER
+        custom-model-data: 20000
+      - material: BOOK
+        custom-model-data: 0
+      - material: ENCHANTED_BOOK
+        custom-model-data: 0
+    sound:
+      name: minecraft:block.note_block.hat
+      volume: 0.8
+      pitch: 1.0
+    completion-sound:
+      name: minecraft:entity.player.levelup
+      volume: 1.0
+      pitch: 1.2
+  messages:
+    invalid-item:
+      enabled: true
+      text: "@lang:item.identifier.invalid-item"
+    full:
+      enabled: true
+      text: "@lang:item.identifier.full"
+    empty:
+      enabled: true
+      text: "@lang:item.identifier.empty"
+    running:
+      enabled: true
+      text: "@lang:item.identifier.running"
+    completed:
+      enabled: true
+      text: "@lang:item.identifier.completed"
+
+# Shared profile IDs used by item requirements, crafted equipment and market filters.
+requirements:
+  classes:
+    WARRIOR:
+      display-name: "@lang:item.classes.WARRIOR"
+    MAGE:
+      display-name: "@lang:item.classes.MAGE"
+    ARCHER:
+      display-name: "@lang:item.classes.ARCHER"
+    ASSASSIN:
+      display-name: "@lang:item.classes.ASSASSIN"
+    SHAMAN:
+      display-name: "@lang:item.classes.SHAMAN"
+  skills:
+    AGILITY:
+      display-name: "@lang:item.skills.AGILITY"
+    STRENGTH:
+      display-name: "@lang:item.skills.STRENGTH"
+    VITALITY:
+      display-name: "@lang:item.skills.VITALITY"
+    INTELLIGENCE:
+      display-name: "@lang:item.skills.INTELLIGENCE"
+    DEXTERITY:
+      display-name: "@lang:item.skills.DEXTERITY"
+  display:
+    satisfied-icon: "@lang:item.requirements.satisfied-icon"
+    unsatisfied-icon: "@lang:item.requirements.unsatisfied-icon"
+    class-separator: "@lang:item.requirements.class-separator"
+    lore:
+      - "{class-requirement}"
+      - "{level-requirement}"
+      - "{skill-requirements}"
+    class-line: "@lang:item.requirements.class-line"
+    level-line: "@lang:item.requirements.level-line"
+    skill-line: "@lang:item.requirements.skill-line"
+
+# Templates are packet-only presentations. Equipment definitions select them
+# through identification.identified/unidentified when override is false.
+templates:
+  unidentified:
+    default:
+      name: "@lang:item.templates.unidentified-name"
+      material: PAPER
+      custom-model-data: 20000
+      pages:
+        - lore:
+            - "@lang:item.templates.unidentified-description"
+            - ""
+            - "@lang:item.templates.unidentified-rarity"
+            - "@lang:item.templates.unidentified-slot"
+            - ""
+            - "@lang:item.templates.unidentified-action"
+    source-material:
+      name: "@lang:item.templates.unidentified-name"
+      material: SOURCE
+      custom-model-data: 0
+      pages:
+        - lore:
+            - "@lang:item.templates.unidentified-source-description"
+            - "@lang:item.templates.unidentified-rarity"
+  identified:
+    minimal:
+      name: "[icon:rarity-{rarity-id}] {rarity-color}{name}"
+      pages:
+        - lore:
+            - "{attack-speed}"
+            - "{base-stats}"
+    default:
+      name: "[icon:rarity-{rarity-id}] {rarity-color}{name}"
+      pages:
+        - lore:
+            - "{attack-speed}"
+            - "{base-stats}"
+            - ""
+            - "{stats}"
+            - ""
+            - "{requirements}"
+            - ""
+            - "@lang:item.templates.identified-rarity"
+            - "@lang:item.templates.identified-slot"
+            - "@lang:item.templates.rerolls"
+            - "@lang:item.templates.uuid"
+        - lore:
+            - "{description}"
+    compact:
+      name: "[icon:rarity-{rarity-id}] {rarity-color}{name}"
+      pages:
+        - lore:
+            - "{attack-speed}"
+            - "{base-stats}"
+            - "{stats}"
+            - "{requirements}"
+            - "@lang:item.templates.identified-summary"
+        - lore:
+            - "{description}"
+    roll-quality:
+      name: "[icon:rarity-{rarity-id}] {rarity-color}{name}"
+      pages:
+        - lore:
+            - "{attack-speed}"
+            - "{base-stats}"
+            - ""
+            - "@lang:item.display.damage-quality"
+            - "@lang:item.display.health-quality"
+            - "@lang:item.templates.roll-overall"
+            - "@lang:item.templates.rerolls"
+            - ""
+            - "{requirements}"
+            - ""
+            - "@lang:item.templates.identified-summary"
+        - lore:
+            - "{description}"
+  material:
+    default:
+      name: "[icon:rarity-{rarity-id}] {rarity-color}{name}"
+      pages:
+        - lore:
+            - "{properties}"
+            - ""
+            - "{requirements}"
+            - ""
+            - "@lang:item.templates.material-rarity"
+            - "@lang:item.templates.material-uuid"
+        - lore:
+            - "{description}"
+
+display:
+  # Every displayed stat/property value receives an explicit + or - sign.
+  # reverse-color swaps these colors and makes lower values produce higher quality.
+  # It never changes the value or its sign.
+  value-colors:
+    positive: "&a"
+    negative: "&c"
+  # Fixed equipment base attributes use a dedicated layout and never participate
+  # in identification rolls, {stat%}, or {overall%}.
+  base-stats:
+    - "{all-base-stats}"
+  base-stat-line: "@lang:item.display.base-stat-line"
+  stats:
+    - "@lang:item.display.damage"
+    - "@lang:item.display.health"
+    - "@lang:item.display.mana-regen"
+    - "@lang:item.display.walk-speed"
+    - "@lang:item.display.mana-cost"
+    - "@lang:item.display.overall"
+  stat-line: "@lang:item.display.stat-line"
+  # {properties} on material lore expands one line per property through this template.
+  # {value} already applies value-suffix to fixed values and both range endpoints.
+  material-property-line: "@lang:item.display.property-line"
+
+rarities:
+  COMMON:
+    display-name: "@lang:item.rarities.COMMON"
+    color: "&f"
+  UNIQUE:
+    display-name: "@lang:item.rarities.UNIQUE"
+    color: "&b"
+  FABLED:
+    display-name: "@lang:item.rarities.FABLED"
+    color: "&c"
+  RARE:
+    display-name: "@lang:item.rarities.RARE"
+    color: "&9"
+  LEGENDARY:
+    display-name: "@lang:item.rarities.LEGENDARY"
+    color: "&6"
+  MYTHIC:
+    display-name: "@lang:item.rarities.MYTHIC"
+    color: "&5"
+  # Required rarity used by the craft module. Missing entries are configuration errors.
+  CRAFTED:
+    display-name: "@lang:item.rarities.CRAFTED"
+    color: "&3"
+
+# Deterministic equipment attributes. They are always numeric, never percentage
+# values, and concrete equipment stores exactly one fixed value for each entry.
+base-stats:
+  physical_damage:
+    display-name: "@lang:item.base-stats.physical-damage"
+    color: "&c"
+    value-suffix: ""
+  magic_damage:
+    display-name: "@lang:item.base-stats.magic-damage"
+    color: "&b"
+    value-suffix: ""
+  health:
+    display-name: "@lang:item.base-stats.health"
+    color: "&a"
+    value-suffix: ""
+  defense:
+    display-name: "@lang:item.base-stats.defense"
+    color: "&f"
+    value-suffix: ""
+
+# These definitions provide display metadata for equipment stats and material properties.
+stats:
+  damage:
+    display-name: "@lang:item.stats.damage"
+    color: "&c"
+    value-suffix: "/s"
+    percentage: false
+    reverse-color: false
+  health:
+    display-name: "@lang:item.stats.health"
+    color: "&a"
+    value-suffix: ""
+    percentage: false
+    reverse-color: false
+  mana_regen:
+    display-name: "@lang:item.stats.mana-regen"
+    color: "&b"
+    value-suffix: "%"
+    percentage: true
+    reverse-color: false
+  walk_speed:
+    display-name: "@lang:item.stats.walk-speed"
+    color: "&e"
+    value-suffix: "%"
+    percentage: true
+    reverse-color: false
+  # Negative mana cost is beneficial: larger absolute negative values use the
+  # positive color and receive a higher identification quality percentage.
+  mana_cost:
+    display-name: "@lang:item.stats.mana-cost"
+    color: "&b"
+    value-suffix: "%"
+    percentage: true
+    reverse-color: true

@@ -1,0 +1,10 @@
+enabled: true
+
+# Available placeholders: {player}, {display_name}, {message}
+format: "@lang:chat.formats.global"
+private-format: "@lang:chat.formats.private"
+private-message-sound: true
+
+nickname:
+  enabled: true
+  max-length: 12

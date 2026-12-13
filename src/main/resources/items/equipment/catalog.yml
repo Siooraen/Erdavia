@@ -1,0 +1,183 @@
+# A larger catalog demonstrating shared templates. Only names and a few shared
+# descriptions are localized; every equipment display reuses item.yml templates.
+items:
+  ember_sword:
+    name: "@lang:item.catalog.ember-sword"
+    description: ["@lang:item.catalog.weapon-lore"]
+    material: IRON_SWORD
+    rarity: RARE
+    custom-model-data: 11001
+    equipment:
+      type: SWORD
+      category: WEAPON
+      attack-speed: NORMAL
+    requires-identification: true
+    requirements:
+      level: 18
+      classes: [WARRIOR]
+      skills: { STRENGTH: 12 }
+    base-stats: { physical_damage: 24, magic_damage: 4 }
+    identification:
+      identified: { override: false, template: default }
+      unidentified: { override: false, template: default }
+    stats:
+      damage: { fixed: false, min: 8, max: 14 }
+      health: { fixed: true, value: 20 }
+
+  skyglass_wand:
+    name: "@lang:item.catalog.skyglass-wand"
+    description: ["@lang:item.catalog.weapon-lore"]
+    material: BLAZE_ROD
+    rarity: LEGENDARY
+    custom-model-data: 11002
+    equipment:
+      type: WAND
+      category: WEAPON
+      attack-speed: SLOW
+    requires-identification: true
+    requirements:
+      level: 35
+      classes: [MAGE]
+      skills: { INTELLIGENCE: 25 }
+    base-stats: { physical_damage: 3, magic_damage: 46 }
+    identification:
+      identified: { override: false, template: roll-quality }
+      unidentified: { override: false, template: source-material }
+    stats:
+      damage: { fixed: false, min: 12, max: 22 }
+      mana_regen: { fixed: false, min: 5, max: 11 }
+      mana_cost: { fixed: false, min: -18, max: -8 }
+
+  windrunner_bow:
+    name: "@lang:item.catalog.windrunner-bow"
+    description: ["@lang:item.catalog.weapon-lore"]
+    material: BOW
+    rarity: RARE
+    custom-model-data: 11003
+    equipment:
+      type: BOW
+      category: WEAPON
+      attack-speed: FAST
+    requires-identification: true
+    requirements:
+      level: 28
+      classes: [ARCHER]
+      skills: { AGILITY: 18, DEXTERITY: 12 }
+    base-stats: { physical_damage: 31, magic_damage: 8 }
+    identification:
+      identified: { override: false, template: compact }
+      unidentified: { override: false, template: default }
+    stats:
+      damage: { fixed: false, min: 10, max: 18 }
+      walk_speed: { fixed: false, min: 4, max: 9 }
+
+  nightveil_dagger:
+    name: "@lang:item.catalog.nightveil-dagger"
+    description: ["@lang:item.catalog.weapon-lore"]
+    material: IRON_SWORD
+    rarity: LEGENDARY
+    custom-model-data: 11004
+    equipment:
+      type: DAGGER
+      category: WEAPON
+      attack-speed: VERY_FAST
+    requires-identification: true
+    requirements:
+      level: 42
+      classes: [ASSASSIN]
+      skills: { AGILITY: 25, DEXTERITY: 25 }
+    base-stats: { physical_damage: 38, magic_damage: 12 }
+    identification:
+      identified: { override: false, template: default }
+      unidentified: { override: false, template: default }
+    stats:
+      damage: { fixed: false, min: 15, max: 27 }
+      walk_speed: { fixed: false, min: 6, max: 12 }
+
+  pilgrim_boots:
+    name: "@lang:item.catalog.pilgrim-boots"
+    description: ["@lang:item.catalog.armor-lore"]
+    material: LEATHER_BOOTS
+    rarity: COMMON
+    custom-model-data: 11101
+    equipment:
+      type: BOOTS
+      category: ARMOR
+    requires-identification: true
+    requirements:
+      level: 15
+      classes: []
+      skills: { AGILITY: 8 }
+    base-stats: { health: 22, defense: 5 }
+    identification:
+      identified: { override: false, template: compact }
+      unidentified: { override: false, template: source-material }
+    stats:
+      walk_speed: { fixed: false, min: 3, max: 8 }
+
+  granite_chestplate:
+    name: "@lang:item.catalog.granite-chestplate"
+    description: ["@lang:item.catalog.armor-lore"]
+    material: IRON_CHESTPLATE
+    rarity: RARE
+    custom-model-data: 11102
+    equipment:
+      type: CHESTPLATE
+      category: ARMOR
+    requires-identification: true
+    requirements:
+      level: 40
+      classes: [WARRIOR]
+      skills: { STRENGTH: 15, VITALITY: 30 }
+    base-stats: { health: 145, defense: 42 }
+    identification:
+      identified: { override: false, template: default }
+      unidentified: { override: false, template: default }
+    stats:
+      health: { fixed: false, min: 35, max: 70 }
+      walk_speed: { fixed: true, value: -4 }
+
+  oracle_ring:
+    name: "@lang:item.catalog.oracle-ring"
+    description: ["@lang:item.catalog.accessory-lore"]
+    material: PAPER
+    rarity: LEGENDARY
+    custom-model-data: 11201
+    equipment:
+      type: RING
+      category: ACCESSORY
+    requires-identification: true
+    requirements:
+      level: 50
+      classes: [MAGE]
+      skills: { INTELLIGENCE: 40 }
+    base-stats: { health: 18 }
+    identification:
+      identified: { override: false, template: roll-quality }
+      unidentified: { override: false, template: default }
+    stats:
+      mana_regen: { fixed: false, min: 9, max: 18 }
+      mana_cost: { fixed: false, min: -24, max: -12 }
+
+  storm_totem:
+    name: "@lang:item.catalog.storm-totem"
+    description: ["@lang:item.catalog.accessory-lore"]
+    material: TOTEM_OF_UNDYING
+    rarity: MYTHIC
+    custom-model-data: 11202
+    equipment:
+      type: TOTEM
+      category: WEAPON
+      attack-speed: NORMAL
+    requires-identification: true
+    requirements:
+      level: 60
+      classes: [SHAMAN, MAGE]
+      skills: { INTELLIGENCE: 35, VITALITY: 20 }
+    base-stats: { magic_damage: 62, health: 35 }
+    identification:
+      identified: { override: false, template: default }
+      unidentified: { override: false, template: source-material }
+    stats:
+      damage: { fixed: false, min: 18, max: 34 }
+      mana_regen: { fixed: false, min: 10, max: 20 }

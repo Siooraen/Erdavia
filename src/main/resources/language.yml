@@ -1,0 +1,11 @@
+default-language: zh_CN
+
+languages:
+  zh_CN:
+    file: languages/zh_CN.yml
+    display-name: "简体中文"
+    aliases: []
+  en_US:
+    file: languages/en_US.yml
+    display-name: "English"
+    aliases: []

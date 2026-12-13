@@ -1,0 +1,105 @@
+# A file may define any number of equipment items. The filename has no semantic meaning.
+items:
+  novice_spear:
+    name: "@lang:item.examples.novice-spear-name"
+    description:
+      - "@lang:item.examples.novice-spear-lore"
+    material: IRON_SWORD
+    rarity: RARE
+    custom-model-data: 10001
+    generate-uuid: true
+    equipment:
+      type: SPEAR
+      category: WEAPON
+      attack-speed: NORMAL
+    requires-identification: true
+    requirements:
+      level: 12
+      classes: [WARRIOR, SHAMAN]
+      skills:
+        STRENGTH: 8
+        DEXTERITY: 4
+    base-stats:
+      physical_damage: 14
+      magic_damage: 3
+    identification:
+      identified:
+        override: false
+        template: default
+      unidentified:
+        override: false
+        template: default
+    stats:
+      damage:
+        fixed: false
+        min: 5
+        max: 7
+      walk_speed:
+        fixed: true
+        value: 5
+      # With reverse-color, -20% is 100% quality and -10% is 0% quality.
+      mana_cost:
+        fixed: false
+        min: -20
+        max: -10
+
+  adventurer_helmet:
+    name: "@lang:item.examples.helmet-name"
+    description:
+      - "@lang:item.examples.helmet-lore"
+    material: IRON_HELMET
+    rarity: COMMON
+    custom-model-data: 10011
+    equipment:
+      type: HELMET
+      category: ARMOR
+    requires-identification: true
+    requirements:
+      level: 8
+      classes: []
+      skills:
+        VITALITY: 6
+    base-stats:
+      health: 30
+      defense: 8
+    identification:
+      identified:
+        override: true
+        name: "@lang:item.examples.helmet-identified-name"
+        pages:
+          - lore:
+              - "{base-stats}"
+              - ""
+              - "{stats}"
+              - "{requirements}"
+          - lore:
+              - "{description}"
+      unidentified:
+        override: false
+        template: source-material
+    stats:
+      health:
+        fixed: true
+        value: 24
+
+  crafter_ring:
+    name: "@lang:item.examples.ring-name"
+    material: PAPER
+    rarity: RARE
+    custom-model-data: 10130
+    generate-uuid: true
+    equipment:
+      type: RING
+      category: ACCESSORY
+    requires-identification: false
+    requirements:
+      level: 5
+      classes: [MAGE]
+      skills:
+        INTELLIGENCE: 5
+    base-stats:
+      health: 6
+    stats:
+      mana_regen:
+        fixed: true
+        value: 4

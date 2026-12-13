@@ -1,0 +1,128 @@
+# Defaults used only when a player has no existing local data file.
+defaults:
+  max-health: 20.0
+  max-mana: 100.0
+  max-stamina: 100.0
+  skill-points:
+    AGILITY: 0
+    STRENGTH: 0
+    VITALITY: 0
+    INTELLIGENCE: 0
+    DEXTERITY: 0
+
+profiles:
+  maximum-count: 5
+  name-maximum-length: 32
+  ui:
+    rows: 3
+    profile-slots: [10, 11, 12, 13, 14]
+    create-slot: 16
+    info-slot: 22
+    create-icon:
+      material: NETHER_STAR
+      custom-model-data: 0
+    info-icon:
+      material: BOOK
+      custom-model-data: 0
+    # Applied while any profile-selection screen is open. Particles and the
+    # inventory icon are intentionally disabled in code.
+    blindness:
+      enabled: true
+      amplifier: 0
+    sounds:
+      profile-select: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+      profile-rename: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.05 }
+      profile-delete: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.85 }
+      create: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.1 }
+      info: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+      trash: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
+      class-select: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.15 }
+      class-back: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
+      delete-confirm: { enabled: true, sound: ENTITY_PLAYER_LEVELUP, volume: 1.0, pitch: 0.8 }
+      delete-cancel: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
+      trash-restore: { enabled: true, sound: ENTITY_ITEM_PICKUP, volume: 1.0, pitch: 1.0 }
+      trash-previous: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
+      trash-next: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.1 }
+      trash-back: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
+    class-selection:
+      rows: 3
+      back-slot: 22
+      back-icon:
+        material: ARROW
+        custom-model-data: 0
+      classes:
+        MAGE: { slot: 10, material: BLAZE_ROD, custom-model-data: 0 }
+        ASSASSIN: { slot: 11, material: IRON_SWORD, custom-model-data: 0 }
+        WARRIOR: { slot: 12, material: IRON_AXE, custom-model-data: 0 }
+        ARCHER: { slot: 13, material: BOW, custom-model-data: 0 }
+        SHAMAN: { slot: 14, material: TOTEM_OF_UNDYING, custom-model-data: 0 }
+    delete-confirmation:
+      rows: 3
+      preview-slot: 13
+      confirm-slot: 11
+      cancel-slot: 15
+      confirm-icon:
+        material: LIME_DYE
+        custom-model-data: 0
+      cancel-icon:
+        material: RED_DYE
+        custom-model-data: 0
+    trash:
+      retention-seconds: 604800
+      maximum-count: 20
+      cleanup-period-ticks: 1200
+      entry-slot: 25
+      entry-icon:
+        material: CHEST
+        custom-model-data: 0
+        name: "@lang:player.trash.entry-name"
+        lore: ["@lang:player.trash.entry-lore"]
+      profile-icon:
+        material: PAPER
+        custom-model-data: 0
+        name: "@lang:player.trash.profile-name"
+        lore: ["@lang:player.trash.profile-lore"]
+      ui:
+        title: "@lang:player.trash.title"
+        rows: 3
+        content-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26]
+        buttons:
+          previous:
+            enabled: true
+            action: previous
+            slot: 3
+            material: ARROW
+            custom-model-data: 0
+            name: "@lang:player.trash.previous"
+            lore: []
+            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+          next:
+            enabled: true
+            action: next
+            slot: 5
+            material: ARROW
+            custom-model-data: 0
+            name: "@lang:player.trash.next"
+            lore: []
+            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+          back:
+            enabled: true
+            action: back
+            slot: 4
+            material: BARRIER
+            custom-model-data: 0
+            name: "@lang:player.trash.back"
+            lore: []
+            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+
+# Saves online accounts on the main thread, at most one account per tick during each sweep.
+autosave:
+  enabled: true
+  period-ticks: 6000
+
+# Stamina is updated on the main server thread.
+stamina:
+  enabled: true
+  period-ticks: 20
+  drain-per-period: 5.0
+  regeneration-per-period: 3.0
