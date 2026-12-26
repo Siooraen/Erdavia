@@ -3,6 +3,7 @@ package com.erdavia.module.friend
 import com.erdavia.core.module.ErdaviaModule
 import com.erdavia.module.chat.ChatModule
 import com.erdavia.module.language.LanguageModule
+import com.erdavia.module.player.AccountDirectory
 import com.erdavia.module.player.PlayerModule
 import com.erdavia.module.player.PlayerProfileSelectedEvent
 import com.erdavia.util.CommandUtil.color
@@ -15,7 +16,6 @@ import taboolib.common.platform.function.warning
 import taboolib.module.configuration.Config
 import taboolib.module.configuration.Configuration
 import java.io.File
-import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -32,7 +32,7 @@ object FriendModule : ErdaviaModule {
     private val settingsReference = AtomicReference<FriendSettings>()
     private lateinit var storage: FriendStorage
     private val lock = Any()
-    private var friendships = linkedSetOf<FriendPair>()
+    private var friendships = FriendGraph()
     private var requests = mutableListOf<FriendRequest>()
     private var acceptedNotifications = linkedMapOf<UUID, MutableSet<UUID>>()
 
@@ -60,25 +60,14 @@ object FriendModule : ErdaviaModule {
         saveCurrent()
     }
 
-    fun resolvePlayerId(name: String): UUID? {
-        val normalized = name.trim()
-        if (normalized.isEmpty()) return null
-        Bukkit.getOnlinePlayers().firstOrNull { it.name.equals(normalized, true) }?.let { return it.uniqueId }
-        return PlayerModule.accountIds().firstOrNull { id ->
-            runCatching { PlayerModule.loadStrict(id)?.name?.equals(normalized, true) == true }.getOrDefault(false)
-        }
-    }
+    fun resolvePlayerId(name: String): UUID? = AccountDirectory.resolve(name)
 
-    fun knownName(playerId: UUID): String = Bukkit.getPlayer(playerId)?.name
-        ?: runCatching { PlayerModule.loadStrict(playerId)?.name }.getOrNull()
-        ?: playerId.toString()
+    fun knownName(playerId: UUID): String = AccountDirectory.name(playerId)
 
-    fun suggestions(): List<String> = PlayerModule.accountIds().mapNotNull { id ->
-        runCatching { PlayerModule.loadStrict(id)?.name }.getOrNull()
-    }.plus(Bukkit.getOnlinePlayers().map(Player::getName)).distinctBy { it.lowercase(Locale.ROOT) }.sorted()
+    fun suggestions(): List<String> = AccountDirectory.suggestions()
 
     fun areFriends(left: UUID, right: UUID): Boolean = synchronized(lock) {
-        left != right && FriendPair.of(left, right) in friendships
+        friendships.contains(left, right)
     }
 
     fun areVisibleFriends(viewerId: UUID, targetId: UUID): Boolean =
@@ -97,12 +86,12 @@ object FriendModule : ErdaviaModule {
         val result = mutate {
             val pair = FriendPair.of(senderId, targetId)
             when {
-                pair in friendships -> FriendOperationResult.AlreadyFriends
+                friendships.contains(senderId, targetId) -> FriendOperationResult.AlreadyFriends
                 requests.any { it.senderId == senderId && it.targetId == targetId } -> FriendOperationResult.AlreadySent
                 requests.any { it.senderId == targetId && it.targetId == senderId } -> {
                     friendshipLimit(senderId, targetId)?.let { return@mutate it }
                     requests.removeIf { it.senderId == targetId && it.targetId == senderId }
-                    friendships += pair
+                    friendships.add(pair)
                     clearRequests(senderId, targetId)
                     accepted = true
                     FriendOperationResult.AutoAccepted
@@ -129,7 +118,7 @@ object FriendModule : ErdaviaModule {
                 ?: return@mutate FriendOperationResult.RequestMissing
             friendshipLimit(targetId, senderId)?.let { return@mutate it }
             requests.remove(request)
-            friendships += FriendPair.of(targetId, senderId)
+            friendships.add(FriendPair.of(targetId, senderId))
             clearRequests(targetId, senderId)
             FriendOperationResult.Success
         }
@@ -153,7 +142,7 @@ object FriendModule : ErdaviaModule {
     }
 
     fun friendsOf(ownerId: UUID): List<UUID> = synchronized(lock) {
-        friendships.filter { it.contains(ownerId) }.map { it.other(ownerId) }
+        friendships.friendsOf(ownerId)
     }
 
     fun incoming(ownerId: UUID): List<FriendRequest> = synchronized(lock) {
@@ -225,7 +214,7 @@ object FriendModule : ErdaviaModule {
         else -> null
     }
 
-    private fun friendCount(ownerId: UUID): Int = friendships.count { it.contains(ownerId) }
+    private fun friendCount(ownerId: UUID): Int = friendships.count(ownerId)
 
     private fun clearRequests(first: UUID, second: UUID) {
         requests.removeIf {
@@ -258,11 +247,11 @@ object FriendModule : ErdaviaModule {
     }
 
     private fun snapshot(): FriendSnapshot = FriendSnapshot(
-        friendships.toSet(), requests.toList(), acceptedNotifications.mapValues { it.value.toSet() },
+        friendships.snapshot(), requests.toList(), acceptedNotifications.mapValues { it.value.toSet() },
     )
 
     private fun applySnapshot(snapshot: FriendSnapshot) {
-        friendships = snapshot.friendships.toCollection(linkedSetOf())
+        friendships = FriendGraph(snapshot.friendships)
         requests = snapshot.requests.toMutableList()
         acceptedNotifications = snapshot.acceptedNotifications
             .mapValuesTo(linkedMapOf()) { (_, value) -> value.toMutableSet() }

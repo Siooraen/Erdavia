@@ -1,7 +1,7 @@
 package com.erdavia.module.friend
 
 import com.erdavia.module.language.LanguageModule
-import com.erdavia.module.player.PlayerModule
+import com.erdavia.module.player.AccountDirectory
 import com.erdavia.util.CommandUtil.color
 import com.erdavia.util.CommandUtil.localized
 import com.erdavia.util.setModelData
@@ -131,8 +131,8 @@ object FriendMenu {
 
     private fun head(viewer: Player, screen: FriendScreen, entry: Entry): ItemStack {
         val targetName = FriendModule.knownName(entry.playerId)
-        val targetData = runCatching { PlayerModule.load(entry.playerId) }.getOrNull()
-        val profileName = targetData?.activeProfileName?.let { LanguageModule.resolve(viewer, it) }.orEmpty()
+        val targetData = AccountDirectory.profile(entry.playerId)
+        val profileName = targetData?.displayName?.let { LanguageModule.resolve(viewer, it) }.orEmpty()
         val classId = targetData?.playerClass?.id.orEmpty()
         val statusKey = when {
             FriendModule.isIgnoredEitherWay(viewer.uniqueId, entry.playerId) -> "ignored"
@@ -149,7 +149,7 @@ object FriendMenu {
             "level" to (targetData?.level ?: ""),
             "sent_at" to request?.createdAt?.let(::formatTime).orEmpty(),
             "expires_at" to request?.expiresAt?.let(::formatTime).orEmpty(),
-            "remaining" to request?.let { formatRemaining(it.expiresAt) }.orEmpty(),
+            "remaining" to request?.let { formatRemaining(viewer, it.expiresAt) }.orEmpty(),
         )
         val configured = FriendModule.settings.ui.screens.getValue(screen)
         return ItemStack(org.bukkit.Material.PLAYER_HEAD).also { item ->
@@ -191,14 +191,14 @@ object FriendMenu {
     private fun formatTime(value: Long): String = DateTimeFormatter.ofPattern(FriendModule.settings.ui.timeFormat)
         .format(Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()))
 
-    private fun formatRemaining(expiresAt: Long): String {
+    private fun formatRemaining(viewer: Player, expiresAt: Long): String {
         val duration = Duration.ofMillis((expiresAt - System.currentTimeMillis()).coerceAtLeast(0L))
         return when {
-            duration.toDays() > 0 -> LanguageModule.defaultText("friend.time.days-hours",
+            duration.toDays() > 0 -> LanguageModule.text(viewer, "friend.time.days-hours",
                 "days" to duration.toDays(), "hours" to duration.toHoursPart())
-            duration.toHours() > 0 -> LanguageModule.defaultText("friend.time.hours-minutes",
+            duration.toHours() > 0 -> LanguageModule.text(viewer, "friend.time.hours-minutes",
                 "hours" to duration.toHours(), "minutes" to duration.toMinutesPart())
-            else -> LanguageModule.defaultText("friend.time.minutes", "minutes" to duration.toMinutes())
+            else -> LanguageModule.text(viewer, "friend.time.minutes", "minutes" to duration.toMinutes())
         }
     }
 }

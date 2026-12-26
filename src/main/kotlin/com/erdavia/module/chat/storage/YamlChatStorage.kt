@@ -1,19 +1,17 @@
 package com.erdavia.module.chat.storage
 
 import com.erdavia.module.chat.ChatData
+import com.erdavia.util.YamlFiles
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 /** Keeps the existing chat-data.yml format and replaces the file only after a complete write. */
 internal class YamlChatStorage(private val file: File) {
 
     fun load(): Map<UUID, ChatData> {
-        if (!file.isFile) return emptyMap()
-        val yaml = YamlConfiguration.loadConfiguration(file)
+        if (!file.exists()) return emptyMap()
+        val yaml = YamlFiles.read(file)
         return buildMap {
             yaml.getKeys(false).forEach { key ->
                 val uuid = runCatching { UUID.fromString(key) }.getOrNull() ?: return@forEach
@@ -36,18 +34,6 @@ internal class YamlChatStorage(private val file: File) {
             yaml.set("$path.reply-target", value.replyTarget?.toString())
             yaml.set("$path.channel", value.channel)
         }
-        val directory = file.absoluteFile.parentFile
-        check(directory.isDirectory || directory.mkdirs()) { "Unable to create chat data directory: $directory" }
-        val temporary = Files.createTempFile(directory.toPath(), ".chat-data.", ".tmp")
-        try {
-            yaml.save(temporary.toFile())
-            try {
-                Files.move(temporary, file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-        } finally {
-            Files.deleteIfExists(temporary)
-        }
+        YamlFiles.write(file, yaml)
     }
 }

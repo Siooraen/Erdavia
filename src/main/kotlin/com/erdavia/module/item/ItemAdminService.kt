@@ -1,9 +1,10 @@
 package com.erdavia.module.item
 
+import com.erdavia.module.item.type.EquipmentCategory
 import com.erdavia.module.item.type.ItemCategory
 import com.erdavia.module.language.LanguageModule
 import org.bukkit.configuration.file.YamlConfiguration
-import taboolib.common.platform.function.getDataFolder
+import com.erdavia.util.YamlFiles
 import java.io.File
 import java.util.Locale
 
@@ -22,7 +23,6 @@ object ItemAdminService {
 
     private val fileNamePattern = Regex("[a-z0-9_-]{1,48}(?:\\.ya?ml)?")
     private val itemIdPattern = Regex("[a-z0-9_-]{1,48}")
-    private val supportedLanguages = listOf("zh_CN", "en_US")
 
     fun entries(category: ItemCategory, directoryPath: String): List<ItemBrowserEntry> {
         val root = categoryRoot(category)
@@ -55,7 +55,7 @@ object ItemAdminService {
         require(!file.exists()) { "Item file already exists." }
         val yaml = YamlConfiguration()
         yaml.createSection("items")
-        yaml.save(file)
+        YamlFiles.write(file, yaml)
         return reference(category, file)
     }
 
@@ -67,7 +67,8 @@ object ItemAdminService {
     fun createItem(reference: ItemFileReference, requestedId: String) {
         val id = normalizeItemId(requestedId)
         require(!containsRawItemId(id)) { "Item ID already exists." }
-        val yaml = load(reference)
+        val edit = ItemEdit(reference, id)
+        val yaml = edit.yaml
         val itemPath = "items.$id"
         require(!yaml.contains(itemPath)) { "Item ID already exists in this file." }
         val settings = ItemModule.settings.adminBrowser
@@ -85,7 +86,7 @@ object ItemAdminService {
                 yaml.set("$itemPath.generate-uuid", true)
                 yaml.set("$itemPath.equipment.type", settings.defaultEquipmentType.id)
                 yaml.set("$itemPath.equipment.category", settings.defaultEquipmentType.category.id)
-                if (settings.defaultEquipmentType.category == com.erdavia.module.item.type.EquipmentCategory.WEAPON) {
+                if (settings.defaultEquipmentType.category == EquipmentCategory.WEAPON) {
                     yaml.set("$itemPath.attack-speed", "NORMAL")
                 }
                 yaml.set("$itemPath.requires-identification", false)
@@ -100,24 +101,18 @@ object ItemAdminService {
                 yaml.set("$itemPath.properties.${settings.defaultStat}.value", 0)
             }
         }
-        val languages = loadLanguages()
-        supportedLanguages.forEach { languageId ->
+        edit.languages.forEach { (languageId, language) ->
             val messages = LanguageModule.definition(languageId).messages
-            languages.getValue(languageId).set(
+            language.set(
                 "$languageBase.name",
                 messages.getValue("item.admin.defaults.new-name").replace("{id}", id),
             )
-            languages.getValue(languageId).set(
+            language.set(
                 "$languageBase.description.0",
                 messages.getValue("item.admin.defaults.new-description").replace("{id}", id),
             )
         }
-        saveLanguages(languages)
-        val targetFile = file(reference)
-        yaml.save(targetFile)
-        LanguageModule.reload()
-        ItemModule.refreshDefinition(reference.category, targetFile, id)
-        ItemModule.refreshViews()
+        edit.commit()
     }
 
     fun file(reference: ItemFileReference): File {
@@ -134,7 +129,7 @@ object ItemAdminService {
         return ItemFileReference(category, relativePath(root, file))
     }
 
-    private fun load(reference: ItemFileReference): YamlConfiguration = YamlConfiguration.loadConfiguration(file(reference))
+    private fun load(reference: ItemFileReference): YamlConfiguration = YamlFiles.read(file(reference))
 
     private fun categoryRoot(category: ItemCategory): File {
         return File(ItemModule.itemsDirectory(), category.directoryName).canonicalFile.apply {
@@ -169,24 +164,9 @@ object ItemAdminService {
             categoryRoot(category).walkTopDown()
                 .filter(File::isFile)
                 .filter { it.extension.equals("yml", true) || it.extension.equals("yaml", true) }
-                .any { file -> YamlConfiguration.loadConfiguration(file).contains("items.$id") }
+                .any { file -> YamlFiles.read(file).contains("items.$id") }
         }
     }
 
     private fun languageBase(itemId: String): String = "item.custom.$itemId"
-
-    private fun languageFile(languageId: String): File {
-        require(languageId in supportedLanguages)
-        return File(getDataFolder(), "languages/$languageId.yml")
-    }
-
-    private fun loadLanguage(languageId: String): YamlConfiguration =
-        YamlConfiguration.loadConfiguration(languageFile(languageId))
-
-    private fun loadLanguages(): Map<String, YamlConfiguration> = supportedLanguages.associateWith(::loadLanguage)
-
-    private fun saveLanguages(languages: Map<String, YamlConfiguration>) {
-        supportedLanguages.forEach { language -> languages.getValue(language).save(languageFile(language)) }
-    }
-
 }

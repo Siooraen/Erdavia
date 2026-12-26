@@ -1,0 +1,86 @@
+friend:
+  time:
+    days-hours: "{days}天 {hours}小时"
+    hours-minutes: "{hours}小时 {minutes}分钟"
+    minutes: "{minutes}分钟"
+  chat:
+    friend-name-format: "&a[好友] {name}"
+  status:
+    online: "&a在线"
+    offline: "&7离线"
+    ignored: "&c已屏蔽"
+  notification:
+    toast: "&a好友 {display_name} 已上线"
+    chat: "&a好友 &f{display_name} &a已上线，当前为 {class} &fLv.{level}&a。"
+    pending: "&e你有 {count} 个待处理的好友申请，使用 /friend 查看。"
+  messages:
+    disabled: "&c好友模块当前已关闭。"
+    player-missing: "&c找不到曾进入服务器的玩家 {player}。"
+    self: "&c不能向自己发送好友申请。"
+    ignored: "&c由于双方的屏蔽关系，无法完成此操作。"
+    already-friends: "&e你和 {player} 已经是好友。"
+    already-sent: "&e你已经向 {player} 发送过好友申请。"
+    request-missing: "&c对应的好友、申请或邀请已不存在。"
+    sender-friend-limit: "&c你的好友数量已达到上限。"
+    target-friend-limit: "&c{player} 的好友数量已达到上限。"
+    incoming-limit: "&c{player} 收到的好友申请已达到上限。"
+    outgoing-limit: "&c你发出的好友申请已达到上限。"
+    storage-failure: "&c好友数据保存失败，本次操作已回滚。"
+    success: "&a操作成功。"
+    sent: "&a已向 {player} 发送好友申请。"
+    auto-accepted: "&a检测到 {player} 已向你发出申请，已自动成为好友。"
+    accepted: "&a已接受 {player} 的好友申请。"
+    accepted-by: "&a{player} 接受了你的好友申请。"
+    accepted-offline: "&a你离线期间，{player} 接受了你的好友申请。"
+    denied: "&e已拒绝 {player} 的好友申请。"
+    cancelled: "&e已撤回发给 {player} 的好友申请。"
+    removed: "&e已删除好友 {player}。"
+  ui:
+    title:
+      friends: "&8好友列表 &7({page}/{pages})"
+      incoming: "&8收到的好友申请 &7({page}/{pages})"
+      outgoing: "&8发出的好友申请 &7({page}/{pages})"
+    previous:
+      name: "&e上一页"
+      lore: "&7前往第 {page} 页"
+    next:
+      name: "&e下一页"
+      lore: "&7前往第 {page} 页"
+    tabs:
+      friends:
+        name: "&a好友"
+        lore: "&7共 {count} 位好友"
+      incoming:
+        name: "&e收到的申请"
+        lore: "&7共 {count} 个待处理申请"
+      outgoing:
+        name: "&b发出的申请"
+        lore: "&7共 {count} 个待处理申请"
+    head:
+      friends:
+        name: "&f{player}"
+        status: "&7状态：{status}"
+        profile: "&7存档：&f{profile}"
+        class: "&7职业：&f{class} &8({class_id})"
+        level: "&7等级：&f{level}"
+        action: "&cShift + 右键删除好友"
+      incoming:
+        name: "&e{player}"
+        sent-at: "&7发送时间：&f{sent_at}"
+        expires-at: "&7失效时间：&f{expires_at}"
+        remaining: "&7剩余：&f{remaining}"
+        action: "&a左键接受 &8· &c右键拒绝"
+      outgoing:
+        name: "&b{player}"
+        sent-at: "&7发送时间：&f{sent_at}"
+        expires-at: "&7失效时间：&f{expires_at}"
+        remaining: "&7剩余：&f{remaining}"
+        action: "&c右键撤回"
+    delete:
+      title: "&8确认删除好友 {player}"
+      confirm:
+        name: "&c确认删除 {player}"
+        lore: "&7该操作会同时解除双方好友关系"
+      cancel:
+        name: "&a取消"
+        lore: "&7返回好友列表"

@@ -41,8 +41,8 @@ profiles:
       delete-confirm: { enabled: true, sound: ENTITY_PLAYER_LEVELUP, volume: 1.0, pitch: 0.8 }
       delete-cancel: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
       trash-restore: { enabled: true, sound: ENTITY_ITEM_PICKUP, volume: 1.0, pitch: 1.0 }
-      trash-previous: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
-      trash-next: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.1 }
+      trash-previous: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
+      trash-next: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
       trash-back: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 0.9 }
     class-selection:
       rows: 3
@@ -95,7 +95,6 @@ profiles:
             custom-model-data: 0
             name: "@lang:player.trash.previous"
             lore: []
-            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
           next:
             enabled: true
             action: next
@@ -104,7 +103,6 @@ profiles:
             custom-model-data: 0
             name: "@lang:player.trash.next"
             lore: []
-            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
           back:
             enabled: true
             action: back
@@ -113,7 +111,6 @@ profiles:
             custom-model-data: 0
             name: "@lang:player.trash.back"
             lore: []
-            sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
 
 # Saves online accounts on the main thread, at most one account per tick during each sweep.
 autosave:

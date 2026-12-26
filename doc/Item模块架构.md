@@ -1,4 +1,4 @@
-# Erdavia Item 模块架构（1.5.0）
+# Erdavia Item 模块架构（1.6.0）
 
 ## 资源包展示扩展（2026-10-23）
 
@@ -295,11 +295,12 @@ Craft 模块通过动态 `CraftedItemData` 复用 EquipmentItemDefinition 的渲
 - 等级、职业和技能点需求；
 - Material 的独立 display-template。
 
-所有写入由 `ItemAdminEditorService` 作为事务执行：先修改内存中的 YAML 与全部语言文件，保存后只重新解析当前物品。解析失败会恢复修改前的文件内容。模板模式不创建 per-item 语言节点；从 override 切换到模板时，identified/unidentified 的全部语言节点会一并删除。
+`ItemAdminEditorService` 与新建物品共用 `ItemEdit`。读取界面时使用已加载的翻译，修改文字时才打开对应的 `languages/<语言 ID>/item/custom.yml`。保存前先检查物品和各语言的候选内容，检测到并发修改时拒绝覆盖，写入异常时按逆序撤销已完成的写入。只有成功提交后才发布新快照。切回模板时移除各语言中对应的专属展示键，保留其他物品的翻译。旧版单文件模式继续写入配置的文件。
 
 ## 10. 性能和一致性
 
-- ItemDefinition、ItemSettings 使用原子引用，读取路径不加锁。
+- `ItemPacketProjector` 先从 NMS 物品读取 `CUSTOM_DATA`。空槽、无组件或非 Erdavia 物品沿用原对象。只为成功解析的物品生成独立的 Bukkit 展示副本，容器和装备列表在第一个槽位变化时才复制。原始包可继续供其他查看者使用。
+- `ItemModule` 将设置与物品定义作为同一份快照发布。市场按名称过滤和公会日志只调用 `ItemViewRenderer.displayName`，跳过物品克隆与 Lore 分页。
 - 游戏内编辑只刷新当前定义，不递归重载全部物品；语言变化只刷新语言快照。
 - 物品栏事件使用合并的一 tick 刷新，避免拖拽产生大量重复发包。
 - 通过 `ItemPageState` 保存短期翻页状态，不把页码写入物品或玩家存档。

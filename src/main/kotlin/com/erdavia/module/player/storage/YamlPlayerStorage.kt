@@ -7,11 +7,9 @@ import com.erdavia.module.player.PlayerProfileSnapshot
 import com.erdavia.module.player.PlayerSnapshot
 import com.erdavia.module.player.RecycledProfileSnapshot
 import com.erdavia.module.vault.VaultSnapshot
+import com.erdavia.util.YamlFiles
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 class YamlPlayerStorage(private val directory: File) : PlayerStorage {
@@ -19,20 +17,20 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
     private val locks = Array(64) { Any() }
 
     init {
-        check(directory.exists() || directory.mkdirs()) {
+        check(directory.isDirectory || directory.mkdirs()) {
             "Unable to create player data directory: ${directory.absolutePath}"
         }
     }
 
     override fun load(uniqueId: UUID): Player? = synchronized(lockFor(uniqueId)) {
         val file = fileOf(uniqueId)
-        if (!file.isFile) return@synchronized null
-        val yaml = YamlConfiguration().apply { load(file) }
-        val schemaVersion = requiredInt(yaml, "schema-version")
+        if (!file.exists()) return@synchronized null
+        val yaml = YamlFiles.read(file)
+        val schemaVersion = YamlFiles.requiredInt(yaml, "schema-version")
         require(schemaVersion == SCHEMA_VERSION) {
             "Player file ${file.name} has unsupported schema $schemaVersion; expected $SCHEMA_VERSION."
         }
-        val storedUniqueId = runCatching { UUID.fromString(requiredString(yaml, "uuid")) }
+        val storedUniqueId = runCatching { UUID.fromString(YamlFiles.requiredString(yaml, "uuid")) }
             .getOrElse { error("Player file ${file.name} contains an invalid UUID.") }
         require(storedUniqueId == uniqueId) { "Player file UUID does not match its filename: ${file.name}" }
         val profilesSection = yaml.getConfigurationSection("profiles")
@@ -47,17 +45,17 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
             val id = Player.normalizeProfileId(rawId)
             RecycledProfileSnapshot(
                 readProfile(yaml, "trash.$rawId.profile", id),
-                requiredLong(yaml, "trash.$rawId.expires-at"),
+                YamlFiles.requiredLong(yaml, "trash.$rawId.expires-at"),
             )
         }
         Player.from(
             PlayerSnapshot(
                 uniqueId = storedUniqueId,
-                name = requiredString(yaml, "last-known-name"),
-                badges = requiredStringList(yaml, "badges").toSet(),
-                language = requiredString(yaml, "language"),
-                currency = requiredLong(yaml, "currency").also { require(it >= 0L) },
-                activeProfileId = requiredString(yaml, "active-profile"),
+                name = YamlFiles.requiredString(yaml, "last-known-name"),
+                badges = YamlFiles.requiredStringList(yaml, "badges").toSet(),
+                language = YamlFiles.requiredString(yaml, "language"),
+                currency = YamlFiles.requiredLong(yaml, "currency").also { require(it >= 0L) },
+                activeProfileId = YamlFiles.requiredString(yaml, "active-profile"),
                 profiles = profiles,
                 sharedVault = readVault(yaml, "shared-vault"),
                 trash = trash,
@@ -65,31 +63,33 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
         )
     }
 
-    override fun accountIds(): List<UUID> = directory.listFiles().orEmpty()
+    override fun accountIds(): List<UUID> = checkNotNull(directory.listFiles()) {
+        "Cannot list player files in '$directory'."
+    }
         .filter { it.isFile && it.extension == "yml" }
-        .map { UUID.fromString(it.nameWithoutExtension) }
+        .mapNotNull { file -> runCatching { UUID.fromString(file.nameWithoutExtension) }.getOrNull() }
 
     private fun readProfile(yaml: YamlConfiguration, path: String, id: String): PlayerProfileSnapshot =
         PlayerProfileSnapshot(
             id = id,
-            creationOrder = requiredLong(yaml, "$path.creation-order").also { require(it > 0L) },
-            displayName = requiredString(yaml, "$path.name"),
-            playerClass = PlayerClass.parse(requiredString(yaml, "$path.class")),
-            level = requiredInt(yaml, "$path.level"),
-            experience = requiredLong(yaml, "$path.experience").also { require(it >= 0L) },
-            health = requiredDouble(yaml, "$path.health"),
-            maxHealth = requiredDouble(yaml, "$path.max-health"),
-            mana = requiredDouble(yaml, "$path.mana"),
-            maxMana = requiredDouble(yaml, "$path.max-mana"),
-            stamina = requiredDouble(yaml, "$path.stamina"),
-            maxStamina = requiredDouble(yaml, "$path.max-stamina"),
-            skillPoints = requiredIntMap(yaml, "$path.skill-points"),
+            creationOrder = YamlFiles.requiredLong(yaml, "$path.creation-order").also { require(it > 0L) },
+            displayName = YamlFiles.requiredString(yaml, "$path.name"),
+            playerClass = PlayerClass.parse(YamlFiles.requiredString(yaml, "$path.class")),
+            level = YamlFiles.requiredInt(yaml, "$path.level"),
+            experience = YamlFiles.requiredLong(yaml, "$path.experience").also { require(it >= 0L) },
+            health = YamlFiles.requiredDouble(yaml, "$path.health"),
+            maxHealth = YamlFiles.requiredDouble(yaml, "$path.max-health"),
+            mana = YamlFiles.requiredDouble(yaml, "$path.mana"),
+            maxMana = YamlFiles.requiredDouble(yaml, "$path.max-mana"),
+            stamina = YamlFiles.requiredDouble(yaml, "$path.stamina"),
+            maxStamina = YamlFiles.requiredDouble(yaml, "$path.max-stamina"),
+            skillPoints = YamlFiles.requiredIntMap(yaml, "$path.skill-points"),
             inventory = PlayerInventorySnapshot(
-                heldSlot = requiredInt(yaml, "$path.inventory.held-slot"),
-                storage = requiredStringList(yaml, "$path.inventory.storage"),
-                armor = requiredStringList(yaml, "$path.inventory.armor"),
-                offHand = requiredString(yaml, "$path.inventory.off-hand"),
-                cursor = requiredString(yaml, "$path.inventory.cursor"),
+                heldSlot = YamlFiles.requiredInt(yaml, "$path.inventory.held-slot"),
+                storage = YamlFiles.requiredStringList(yaml, "$path.inventory.storage"),
+                armor = YamlFiles.requiredStringList(yaml, "$path.inventory.armor"),
+                offHand = YamlFiles.requiredString(yaml, "$path.inventory.off-hand"),
+                cursor = YamlFiles.requiredString(yaml, "$path.inventory.cursor"),
             ),
             vault = readVault(yaml, "$path.vault"),
         )
@@ -99,7 +99,6 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
             synchronized(lockFor(player.uniqueId)) {
                 val snapshot = player.snapshot()
                 val target = fileOf(snapshot.uniqueId)
-                val temporary = Files.createTempFile(directory.toPath(), ".${snapshot.uniqueId}.", ".tmp").toFile()
                 val yaml = YamlConfiguration()
                 yaml.set("schema-version", SCHEMA_VERSION)
                 yaml.set("uuid", snapshot.uniqueId.toString())
@@ -120,17 +119,7 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
                     writeProfile(yaml, "$path.profile", it.profile)
                 }
                 yaml.set("updated-at", System.currentTimeMillis())
-                try {
-                    yaml.save(temporary)
-                    try {
-                        Files.move(temporary.toPath(), target.toPath(),
-                            StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-                    } catch (_: AtomicMoveNotSupportedException) {
-                        Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                    }
-                } finally {
-                    if (temporary.exists()) temporary.delete()
-                }
+                YamlFiles.write(target, yaml)
             }
         }
     }
@@ -157,10 +146,10 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
     }
 
     private fun readVault(yaml: YamlConfiguration, path: String): VaultSnapshot {
-        val slots = requiredInt(yaml, "$path.slots")
-        val count = requiredInt(yaml, "$path.unlocked-pages")
+        val slots = YamlFiles.requiredInt(yaml, "$path.slots")
+        val count = YamlFiles.requiredInt(yaml, "$path.unlocked-pages")
         require(count in 1..10000) { "Invalid unlocked vault page count." }
-        return VaultSnapshot(slots, (1..count).map { requiredStringList(yaml, "$path.pages.$it") })
+        return VaultSnapshot(slots, (1..count).map { YamlFiles.requiredStringList(yaml, "$path.pages.$it") })
     }
 
     private fun writeVault(yaml: YamlConfiguration, path: String, vault: VaultSnapshot) {
@@ -172,47 +161,6 @@ class YamlPlayerStorage(private val directory: File) : PlayerStorage {
     private fun fileOf(uniqueId: UUID): File = File(directory, "$uniqueId.yml")
 
     private fun lockFor(uniqueId: UUID): Any = locks[(uniqueId.hashCode() and Int.MAX_VALUE) % locks.size]
-
-    private fun requiredString(yaml: YamlConfiguration, path: String): String {
-        return yaml.get(path) as? String ?: error("Player data path '$path' must be a string.")
-    }
-
-    private fun requiredInt(yaml: YamlConfiguration, path: String): Int {
-        val value = yaml.get(path) as? Number ?: error("Player data path '$path' must be an integer.")
-        val result = value.toLong()
-        require(value.toDouble() == result.toDouble() && result in Int.MIN_VALUE..Int.MAX_VALUE) {
-            "Player data path '$path' must be an integer in the Int range."
-        }
-        return result.toInt()
-    }
-
-    private fun requiredDouble(yaml: YamlConfiguration, path: String): Double {
-        val value = yaml.get(path) as? Number ?: error("Player data path '$path' must be a number.")
-        return value.toDouble().also { require(it.isFinite()) { "Player data path '$path' must be finite." } }
-    }
-
-    private fun requiredLong(yaml: YamlConfiguration, path: String): Long {
-        val value = yaml.get(path) as? Number ?: error("Player data path '$path' must be an integer.")
-        val result = value.toLong()
-        require(value.toDouble() == result.toDouble()) { "Player data path '$path' must be an integer." }
-        return result
-    }
-
-    private fun requiredStringList(yaml: YamlConfiguration, path: String): List<String> {
-        val value = yaml.get(path)
-        require(value is List<*> && value.all { it is String }) {
-            "Player data path '$path' must be a list of strings."
-        }
-        return value.filterIsInstance<String>()
-    }
-
-    private fun requiredIntMap(yaml: YamlConfiguration, path: String): Map<String, Int> {
-        val section = yaml.getConfigurationSection(path)
-            ?: error("Player data path '$path' must be a section.")
-        return section.getKeys(false).associateWith { key ->
-            requiredInt(yaml, "$path.$key").also { require(it >= 0) }
-        }
-    }
 
     companion object {
         const val SCHEMA_VERSION = 1

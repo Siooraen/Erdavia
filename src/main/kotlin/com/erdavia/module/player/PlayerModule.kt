@@ -11,9 +11,9 @@ import com.erdavia.util.CommandUtil.localized
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.attribute.Attribute
-import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import taboolib.common.platform.event.EventPriority
 import taboolib.common.platform.event.SubscribeEvent
 import taboolib.common.platform.function.getDataFolder
 import taboolib.common.platform.function.submit
@@ -35,11 +35,11 @@ object PlayerModule : ErdaviaModule {
         private set
 
     private val onlinePlayers = ConcurrentHashMap<UUID, Player>()
-    private val playersWithoutProfiles = ConcurrentHashMap.newKeySet<UUID>()
-    private val selectionRequired = ConcurrentHashMap.newKeySet<UUID>()
-    private val initialLoginSelection = ConcurrentHashMap.newKeySet<UUID>()
-    /** Players who intentionally left the active profile while browsing /profile. */
-    private val detachedProfiles = ConcurrentHashMap.newKeySet<UUID>()
+    private val pendingSaves = ConcurrentHashMap<UUID, Player>()
+    private var saveRetry: PlatformExecutor.PlatformTask? = null
+    // Accounts remain addressable for shared balances and language while profiles are detached.
+    private enum class Selection { LOGIN, BROWSING, LOAD_FAILED }
+    private val selection = ConcurrentHashMap<UUID, Selection>()
     private lateinit var storage: PlayerStorage
     private lateinit var settings: PlayerSettings
     private var staminaTask: PlatformExecutor.PlatformTask? = null
@@ -54,6 +54,11 @@ object PlayerModule : ErdaviaModule {
         settings = PlayerSettings.from(config)
         Bukkit.getOnlinePlayers().forEach { player -> prepareLogin(player) }
         restartTasks()
+        saveRetry = submit(period = 100L) {
+            pendingSaves.values.toList().forEach { data ->
+                if (pendingSaves[data.uniqueId] === data) saveSafely(data)
+            }
+        }
     }
 
     override fun reload() {
@@ -67,83 +72,85 @@ object PlayerModule : ErdaviaModule {
     }
 
     override fun disable() {
-        val detachedAtShutdown = detachedProfiles.toSet()
+        saveRetry?.cancel()
+        saveRetry = null
         trashTask?.cancel()
         trashTask = null
         staminaTask?.cancel()
         staminaTask = null
         autosaveTask?.cancel()
         autosaveTask = null
-        selectionRequired.clear()
-        initialLoginSelection.clear()
-        playersWithoutProfiles.clear()
         PlayerProfileMenu.closeAll()
         PlayerProfileInputController.cancelAll()
         Bukkit.getOnlinePlayers().forEach { bukkitPlayer ->
             onlinePlayers[bukkitPlayer.uniqueId]?.let {
-                if (bukkitPlayer.uniqueId !in detachedAtShutdown) synchronizeActiveProfile(bukkitPlayer, it)
+                synchronizeActiveProfile(bukkitPlayer, it)
             }
         }
         onlinePlayers.values.forEach(::saveSafely)
-        detachedProfiles.clear()
+        pendingSaves.values.toList().forEach(::saveSafely)
+        selection.clear()
         onlinePlayers.clear()
+        AccountDirectory.clear()
     }
 
-    operator fun get(uniqueId: UUID): Player? = onlinePlayers[uniqueId]
+    /** Only callers that have an attached, playable profile can read profile-scoped properties. */
+    operator fun get(uniqueId: UUID): Player? =
+        if (selection.containsKey(uniqueId)) null else onlinePlayers[uniqueId]?.takeIf { it.activeProfileId.isNotEmpty() }
 
     fun get(bukkitPlayer: BukkitPlayer): Player = getOrNull(bukkitPlayer)
-        ?: error("Player ${bukkitPlayer.uniqueId} has not created a profile yet.")
+        ?: error("Player ${bukkitPlayer.uniqueId} has no attached profile.")
 
-    fun getOrNull(bukkitPlayer: BukkitPlayer): Player? {
-        if (bukkitPlayer.uniqueId in detachedProfiles || bukkitPlayer.uniqueId in selectionRequired) return null
-        onlinePlayers[bukkitPlayer.uniqueId]?.let { return it }
-        if (bukkitPlayer.uniqueId in playersWithoutProfiles) return null
-        return loadOnlinePlayer(bukkitPlayer)
-    }
+    fun getOrNull(bukkitPlayer: BukkitPlayer): Player? = get(bukkitPlayer.uniqueId)
 
-    /** Account aggregate lookup that remains available while the player is in the selector. */
     fun accountData(bukkitPlayer: BukkitPlayer): Player? = onlinePlayers[bukkitPlayer.uniqueId]
-        ?: load(bukkitPlayer.uniqueId)
 
-    fun hasAttachedProfile(bukkitPlayer: BukkitPlayer): Boolean =
-        onlinePlayers.containsKey(bukkitPlayer.uniqueId) && bukkitPlayer.uniqueId !in detachedProfiles &&
-            bukkitPlayer.uniqueId !in selectionRequired
+    fun hasAttachedProfile(bukkitPlayer: BukkitPlayer): Boolean = getOrNull(bukkitPlayer) != null
 
-    fun requiresProfileSelection(player: BukkitPlayer): Boolean = player.uniqueId in selectionRequired
+    fun requiresProfileSelection(player: BukkitPlayer): Boolean = selection.containsKey(player.uniqueId)
 
-    /** Saves the active profile and removes its live inventory from the player until a profile is selected. */
-    fun enterProfileSelection(player: BukkitPlayer) {
-        if (player.uniqueId in selectionRequired && player.uniqueId in detachedProfiles) return
-        val data = accountData(player) ?: run {
-            selectionRequired += player.uniqueId
-            detachedProfiles += player.uniqueId
-            return
+    /** Detach only after saving the live inventory. A failed write must leave the player in the game. */
+    fun enterProfileSelection(player: BukkitPlayer): Boolean {
+        val id = player.uniqueId
+        selection[id]?.let { return it != Selection.LOAD_FAILED }
+        val data = onlinePlayers[id] ?: return false
+        if (!player.itemOnCursor.type.isAir) {
+            player.localized("player.profile.inventory-busy")
+            return false
         }
+        player.closeInventory()
         synchronizeActiveProfile(player, data)
-        saveSafely(data)
-        selectionRequired += player.uniqueId
-        detachedProfiles += player.uniqueId
+        if (!saveSafely(data)) {
+            player.localized("player.profile.storage-failure")
+            return false
+        }
+        selection[id] = Selection.BROWSING
         clearDetachedState(player)
+        return true
     }
 
-    fun completeProfileSelection(player: BukkitPlayer) {
-        if (selectionRequired.remove(player.uniqueId)) {
-            detachedProfiles.remove(player.uniqueId)
-            val initialLogin = initialLoginSelection.remove(player.uniqueId)
-            Bukkit.getPluginManager().callEvent(PlayerProfileSelectedEvent(player, initialLogin))
+    private fun completeProfileSelection(player: BukkitPlayer) {
+        val reason = selection.remove(player.uniqueId)
+        ItemModule.refreshPlayerView(player)
+        if (reason != null) {
+            Bukkit.getPluginManager().callEvent(PlayerProfileSelectedEvent(player, reason == Selection.LOGIN))
         }
     }
 
     fun language(uniqueId: UUID): String? = onlinePlayers[uniqueId]?.language
 
-    fun setLanguage(bukkitPlayer: BukkitPlayer, language: String) {
-        val player = getOrNull(bukkitPlayer) ?: return
+    fun setLanguage(bukkitPlayer: BukkitPlayer, language: String): Boolean {
+        val player = getOrNull(bukkitPlayer) ?: return false
+        val previous = player.language
+        if (previous == language) return true
         player.setLanguage(language)
-        saveSafely(player)
+        if (saveSafely(player)) return true
+        player.setLanguage(previous)
+        return false
     }
 
     fun load(uniqueId: UUID): Player? {
-        return onlinePlayers[uniqueId] ?: runCatching { storage.load(uniqueId) }
+        return runCatching { loadStrict(uniqueId) }
             .onFailure {
                 warning(LanguageModule.defaultText("logs.player-load-failed", "player" to uniqueId, "error" to it.message))
             }
@@ -152,27 +159,45 @@ object PlayerModule : ErdaviaModule {
 
     fun save(player: Player) {
         storage.save(player)
+        AccountDirectory.record(player)
+        pendingSaves.remove(player.uniqueId, player)
     }
 
     fun online(): Collection<Player> = onlinePlayers.values.toList()
 
     fun accountIds(): List<UUID> = storage.accountIds()
 
+    /** Reuse the startup / reload validation pass to index offline accounts, including pending writes. */
+    internal fun validateAccounts(validate: (PlayerSnapshot) -> Unit) {
+        val ids = storage.accountIds().toMutableSet().apply {
+            addAll(onlinePlayers.keys)
+            addAll(pendingSaves.keys)
+        }
+        for (id in ids) {
+            val account = loadStrict(id) ?: continue
+            validate(account.snapshot())
+            AccountDirectory.record(account)
+        }
+        AccountDirectory.retain(ids)
+    }
+
     /** Strict lookup used by data validation; failures must not look like an empty account. */
-    fun loadStrict(uniqueId: UUID): Player? = onlinePlayers[uniqueId] ?: storage.load(uniqueId)
+    fun loadStrict(uniqueId: UUID): Player? = onlinePlayers[uniqueId] ?: pendingSaves[uniqueId] ?: storage.load(uniqueId)
 
     fun grantBadge(uniqueId: UUID, badgeId: String): Boolean {
         val player = load(uniqueId) ?: return false
         if (!player.grantBadge(badgeId)) return false
-        saveSafely(player)
-        return true
+        if (saveSafely(player)) return true
+        player.revokeBadge(badgeId)
+        return false
     }
 
     fun revokeBadge(uniqueId: UUID, badgeId: String): Boolean {
         val player = load(uniqueId) ?: return false
         if (!player.revokeBadge(badgeId)) return false
-        saveSafely(player)
-        return true
+        if (saveSafely(player)) return true
+        player.grantBadge(badgeId)
+        return false
     }
 
     fun switchProfile(bukkitPlayer: BukkitPlayer, requestedId: String): PlayerProfileOperationResult {
@@ -180,18 +205,20 @@ object PlayerModule : ErdaviaModule {
             .getOrElse { return PlayerProfileOperationResult.InvalidId }
         val data = accountData(bukkitPlayer) ?: return PlayerProfileOperationResult.NoActiveProfile
         if (!data.hasProfile(id)) return PlayerProfileOperationResult.Missing
-        val detached = bukkitPlayer.uniqueId in detachedProfiles || bukkitPlayer.uniqueId in selectionRequired
+        val detached = requiresProfileSelection(bukkitPlayer)
         if (data.activeProfileId == id && !detached) return PlayerProfileOperationResult.AlreadyActive
         if (!bukkitPlayer.itemOnCursor.type.isAir) return PlayerProfileOperationResult.InventoryBusy
         bukkitPlayer.closeInventory()
         if (!detached) synchronizeActiveProfile(bukkitPlayer, data)
         val before = data.snapshot()
-        check(data.activateProfile(id))
-        LevelModule.normalize(data)
-        applyActiveProfile(data, bukkitPlayer)
-        ItemModule.refreshPlayerView(bukkitPlayer)
-        return persistOrRollback(bukkitPlayer, data, before) {
-            detachedProfiles.remove(bukkitPlayer.uniqueId)
+        return persistOrRollback(bukkitPlayer, data, before, apply = {
+            check(data.activateProfile(id))
+            // A client can quit on the death screen. Reapplying zero health would kill
+            // the player again after restoring the post-death inventory.
+            if (data.health <= 0.0) data.setHealth(data.maxHealth)
+            LevelModule.normalize(data)
+            applyActiveProfile(data, bukkitPlayer)
+        }) {
             completeProfileSelection(bukkitPlayer)
             PlayerProfileOperationResult.Success(id)
         }
@@ -210,7 +237,7 @@ object PlayerModule : ErdaviaModule {
             ?: return createInitialProfile(bukkitPlayer, id, name, playerClass)
         if (data.profileCount() >= settings.maximumProfiles) return PlayerProfileOperationResult.Limit
         if (!bukkitPlayer.itemOnCursor.type.isAir) return PlayerProfileOperationResult.InventoryBusy
-        if (bukkitPlayer.uniqueId !in detachedProfiles) synchronizeActiveProfile(bukkitPlayer, data)
+        synchronizeActiveProfile(bukkitPlayer, data)
         val before = data.snapshot()
         check(data.createProfile(newProfile(id, name, playerClass, PlayerInventorySnapshot.EMPTY, data.nextCreationOrder())))
         return persistOrRollback(bukkitPlayer, data, before) {
@@ -222,20 +249,8 @@ object PlayerModule : ErdaviaModule {
     fun createGeneratedProfile(
         bukkitPlayer: BukkitPlayer,
         playerClass: PlayerClass,
-    ): PlayerProfileOperationResult {
-        val data = accountData(bukkitPlayer)
-        if (data == null) {
-            return createInitialProfile(
-                bukkitPlayer,
-                UUID.randomUUID().toString(),
-            profileNameForClass(bukkitPlayer, playerClass),
-                playerClass,
-            )
-        }
-        if (data.profileCount() >= settings.maximumProfiles) return PlayerProfileOperationResult.Limit
-        val name = profileNameForClass(bukkitPlayer, playerClass)
-        return createProfile(bukkitPlayer, name, playerClass)
-    }
+    ): PlayerProfileOperationResult =
+        createProfile(bukkitPlayer, profileNameForClass(bukkitPlayer, playerClass), playerClass)
 
     fun renameProfile(
         bukkitPlayer: BukkitPlayer,
@@ -262,6 +277,9 @@ object PlayerModule : ErdaviaModule {
             .getOrElse { return PlayerProfileOperationResult.InvalidId }
         val data = accountData(bukkitPlayer) ?: return PlayerProfileOperationResult.NoActiveProfile
         if (!data.hasProfile(id)) return PlayerProfileOperationResult.Missing
+        if (!requiresProfileSelection(bukkitPlayer) && data.activeProfileId == id) {
+            return PlayerProfileOperationResult.ActiveDelete
+        }
         val now = System.currentTimeMillis()
         if (data.trash().count { it.expiresAt > now } >= settings.trash.maximumEntries) {
             return PlayerProfileOperationResult.TrashFull
@@ -294,8 +312,8 @@ object PlayerModule : ErdaviaModule {
         synchronizeActiveProfile(bukkitPlayer, data)
         val before = data.snapshot()
         data.setPlayerClass(playerClass)
-        ItemModule.refreshPlayerView(bukkitPlayer)
         return persistOrRollback(bukkitPlayer, data, before) {
+            ItemModule.refreshPlayerView(bukkitPlayer)
             PlayerProfileOperationResult.Success(data.activeProfileId)
         }
     }
@@ -309,8 +327,8 @@ object PlayerModule : ErdaviaModule {
         synchronizeActiveProfile(bukkitPlayer, data)
         val before = data.snapshot()
         data.setSkillPoints(skillId, points)
-        ItemModule.refreshPlayerView(bukkitPlayer)
         return persistOrRollback(bukkitPlayer, data, before) {
+            ItemModule.refreshPlayerView(bukkitPlayer)
             PlayerProfileOperationResult.Success(data.activeProfileId)
         }
     }
@@ -327,61 +345,56 @@ object PlayerModule : ErdaviaModule {
         prepareLogin(event.player)
     }
 
-    @SubscribeEvent
-    fun onCommand(event: PlayerCommandPreprocessEvent) {
-        if (!requiresProfileSelection(event.player)) return
-        event.isCancelled = true
-        event.player.localized("player.profile.selection-required")
-        submit(delay = 1L) {
-            if (event.player.isOnline && requiresProfileSelection(event.player)) {
-                PlayerProfileMenu.openRequired(event.player)
-            }
-        }
-    }
-
-    @SubscribeEvent
+    // UI listeners return crafting and identification inputs before this final snapshot.
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     fun onQuit(event: PlayerQuitEvent) {
-        val detached = event.player.uniqueId in detachedProfiles
-        initialLoginSelection.remove(event.player.uniqueId)
-        selectionRequired.remove(event.player.uniqueId)
-        detachedProfiles.remove(event.player.uniqueId)
-        playersWithoutProfiles.remove(event.player.uniqueId)
-        PlayerProfileMenu.forget(event.player.uniqueId)
-        PlayerProfileInputController.cancel(event.player.uniqueId)
-        val data = onlinePlayers.remove(event.player.uniqueId) ?: return
-        if (!detached) synchronizeActiveProfile(event.player, data)
-        saveSafely(data)
-    }
-
-    private fun prepareLogin(bukkitPlayer: BukkitPlayer) {
-        val data = loadOnlinePlayer(bukkitPlayer)
-        if (data == null) {
-            playersWithoutProfiles += bukkitPlayer.uniqueId
-            detachedProfiles += bukkitPlayer.uniqueId
-        } else {
-            detachedProfiles += bukkitPlayer.uniqueId
-        }
-        clearDetachedState(bukkitPlayer)
-        selectionRequired += bukkitPlayer.uniqueId
-        initialLoginSelection += bukkitPlayer.uniqueId
-        submit(delay = 1L) {
-            if (bukkitPlayer.isOnline && requiresProfileSelection(bukkitPlayer)) {
-                PlayerProfileMenu.openRequired(bukkitPlayer)
+        val player = event.player
+        val id = player.uniqueId
+        PlayerProfileMenu.forget(player)
+        PlayerProfileInputController.cancel(id)
+        val detached = selection.containsKey(id)
+        val data = onlinePlayers[id]
+        try {
+            if (data == null) return
+            if (!detached) {
+                val remaining = DisconnectInventory.collect(player)
+                data.updateName(player.name)
+                data.setHealth(player.health)
+                data.setInventorySnapshot(PlayerInventorySnapshot.capture(player, remaining))
             }
+            if (!saveSafely(data)) {
+                pendingSaves[id] = data
+                AccountDirectory.record(data)
+            }
+        } finally {
+            onlinePlayers.remove(id)
+            selection.remove(id)
+            DisconnectInventory.forget(id)
         }
     }
 
-    private fun loadOnlinePlayer(bukkitPlayer: BukkitPlayer): Player? {
-        onlinePlayers[bukkitPlayer.uniqueId]?.let { return it }
-        val loaded = storage.load(bukkitPlayer.uniqueId) ?: return null
-        require(LanguageModule.canonicalId(loaded.language) == loaded.language) {
-            "Player ${loaded.uniqueId} has unsupported language '${loaded.language}'."
+    private fun prepareLogin(player: BukkitPlayer) {
+        val id = player.uniqueId
+        selection[id] = Selection.LOGIN
+        try {
+            (pendingSaves[id] ?: storage.load(id))?.let { data ->
+                data.updateName(player.name)
+                if (data.activeProfileId.isNotBlank()) LevelModule.normalize(data)
+                onlinePlayers[id] = data
+                AccountDirectory.record(data)
+                pendingSaves.remove(id, data)
+            }
+        } catch (ex: Exception) {
+            // An unreadable account must never become a fresh account and overwrite the existing one.
+            selection[id] = Selection.LOAD_FAILED
+            warning(LanguageModule.defaultText("logs.player-load-failed", "player" to id, "error" to ex.message))
+            player.kickPlayer(LanguageModule.defaultText("player.data-unavailable"))
+            return
         }
-        loaded.updateName(bukkitPlayer.name)
-        if (loaded.activeProfileId.isNotBlank()) LevelModule.normalize(loaded)
-        onlinePlayers[bukkitPlayer.uniqueId] = loaded
-        playersWithoutProfiles.remove(bukkitPlayer.uniqueId)
-        return loaded
+        clearDetachedState(player)
+        submit(delay = 1L) {
+            if (player.isOnline && selection[id] == Selection.LOGIN) PlayerProfileMenu.openRequired(player)
+        }
     }
 
     private fun createInitialProfile(
@@ -390,22 +403,8 @@ object PlayerModule : ErdaviaModule {
         name: String,
         playerClass: PlayerClass,
     ): PlayerProfileOperationResult {
-        val profile = PlayerProfileSnapshot(
-            id = id,
-            creationOrder = 1L,
-            displayName = name,
-            playerClass = playerClass,
-            level = LevelModule.minimumLevel,
-            experience = 0L,
-            health = settings.defaultMaxHealth,
-            maxHealth = settings.defaultMaxHealth,
-            mana = settings.defaultMaxMana,
-            maxMana = settings.defaultMaxMana,
-            stamina = settings.defaultMaxStamina,
-            maxStamina = settings.defaultMaxStamina,
-            skillPoints = settings.defaultSkillPoints,
-            inventory = PlayerInventorySnapshot.EMPTY,
-        )
+        if (selection[bukkitPlayer.uniqueId] != Selection.LOGIN) return PlayerProfileOperationResult.StorageFailure
+        val profile = newProfile(id, name, playerClass, PlayerInventorySnapshot.EMPTY, 1L)
         val data = Player(
             uniqueId = bukkitPlayer.uniqueId,
             name = bukkitPlayer.name,
@@ -415,11 +414,8 @@ object PlayerModule : ErdaviaModule {
             profiles = listOf(profile),
         )
         return runCatching {
-            storage.save(data)
+            save(data)
             onlinePlayers[bukkitPlayer.uniqueId] = data
-            playersWithoutProfiles.remove(bukkitPlayer.uniqueId)
-            detachedProfiles += bukkitPlayer.uniqueId
-            selectionRequired += bukkitPlayer.uniqueId
             PlayerProfileOperationResult.Success(profile.id)
         }.getOrElse { error ->
             warning(
@@ -463,7 +459,7 @@ object PlayerModule : ErdaviaModule {
     }
 
     private fun synchronizeActiveProfile(bukkitPlayer: BukkitPlayer, data: Player = get(bukkitPlayer)) {
-        if (bukkitPlayer.uniqueId in detachedProfiles) return
+        if (requiresProfileSelection(bukkitPlayer)) return
         data.updateName(bukkitPlayer.name)
         data.setHealth(bukkitPlayer.health)
         data.setInventorySnapshot(PlayerInventorySnapshot.capture(bukkitPlayer))
@@ -473,27 +469,28 @@ object PlayerModule : ErdaviaModule {
         bukkitPlayer: BukkitPlayer,
         data: Player,
         before: PlayerSnapshot,
+        apply: (() -> Unit)? = null,
         success: () -> PlayerProfileOperationResult,
     ): PlayerProfileOperationResult {
-        return runCatching {
-            storage.save(data)
-            success()
-        }.getOrElse { error ->
+        try {
+            apply?.invoke()
+            save(data)
+        } catch (ex: Exception) {
             data.restore(before)
-            if (bukkitPlayer.uniqueId in detachedProfiles || bukkitPlayer.uniqueId in selectionRequired) {
-                clearDetachedState(bukkitPlayer)
-            } else {
-                applyActiveProfile(data, bukkitPlayer)
+            if (apply != null) {
+                if (requiresProfileSelection(bukkitPlayer)) clearDetachedState(bukkitPlayer)
+                else applyActiveProfile(data, bukkitPlayer)
             }
             warning(
                 LanguageModule.defaultText(
-                    "logs.player-profile-operation-failed",
-                    "player" to bukkitPlayer.uniqueId,
-                    "error" to (error.message ?: error.javaClass.simpleName),
+                    "logs.player-profile-operation-failed", "player" to data.uniqueId,
+                    "error" to (ex.message ?: ex.javaClass.simpleName),
                 ),
             )
-            PlayerProfileOperationResult.StorageFailure
+            return PlayerProfileOperationResult.StorageFailure
         }
+        // View refreshes and events happen after commit. They cannot roll back a completed disk write.
+        return success()
     }
 
     private fun restartTasks() {
@@ -504,17 +501,18 @@ object PlayerModule : ErdaviaModule {
         trashTask = submit(period = 1L) {
             val now = System.currentTimeMillis()
             if (pendingCleanup.isEmpty() && now >= nextSweepAt) {
-                pendingCleanup.addAll(storage.accountIds())
+                pendingCleanup.addAll(AccountDirectory.due(now))
                 nextSweepAt = now + settings.trash.cleanupPeriodTicks * 50L
             }
             val account = pendingCleanup.pollFirst() ?: return@submit
             runCatching {
                 val data = loadStrict(account) ?: return@runCatching
                 synchronized(data) {
-                    Bukkit.getPlayer(account)?.let { if (account !in detachedProfiles) synchronizeActiveProfile(it, data) }
+                    if (!data.hasExpiredTrash(now)) return@synchronized
+                    Bukkit.getPlayer(account)?.let { synchronizeActiveProfile(it, data) }
                     val before = data.snapshot()
                     if (data.expireTrash(now)) {
-                        try { storage.save(data) } catch (error: Exception) {
+                        try { save(data) } catch (error: Exception) {
                             data.restore(before)
                             throw error
                         }
@@ -546,7 +544,7 @@ object PlayerModule : ErdaviaModule {
                 val account = pending.pollFirst() ?: return@submit
                 val bukkitPlayer = Bukkit.getPlayer(account) ?: return@submit
                 val data = onlinePlayers[account] ?: return@submit
-                if (account !in detachedProfiles) synchronizeActiveProfile(bukkitPlayer, data)
+                synchronizeActiveProfile(bukkitPlayer, data)
                 saveSafely(data)
             }
         } else {
@@ -572,20 +570,14 @@ object PlayerModule : ErdaviaModule {
         player.totalExperience = 0
         player.getAttribute(Attribute.MAX_HEALTH)?.baseValue = 20.0
         player.health = 20.0.coerceAtMost(player.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0)
-        player.updateInventory()
     }
 
-    private fun saveSafely(player: Player) {
-        runCatching { storage.save(player) }
-            .onFailure {
-                warning(
-                    LanguageModule.defaultText(
-                        "logs.player-save-failed",
-                        "player" to player.uniqueId,
-                        "error" to it.message,
-                    ),
-                )
-            }
+    private fun saveSafely(player: Player): Boolean = try {
+        save(player)
+        true
+    } catch (ex: Exception) {
+        warning(LanguageModule.defaultText("logs.player-save-failed", "player" to player.uniqueId, "error" to ex.message))
+        false
     }
 
     private fun profileNameForClass(player: BukkitPlayer, playerClass: PlayerClass): String {

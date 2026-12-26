@@ -1,0 +1,23 @@
+chat:
+  formats:
+    global: "&7{display_name} &8» &f{message}"
+    private: "&8[私信] &7{sender} &8→ &7{receiver}&8: &f{message}"
+  self-message: "&c不能给自己发送私信。"
+  blocked-by: "&c你已被 {player} 屏蔽。"
+  msg-usage: "&c用法：/msg <玩家> <消息>"
+  no-reply-target: "&c没有可回复的在线玩家，请先使用 /msg。"
+  reply-usage: "&c用法：/r <消息>"
+  ignore:
+    empty: "&7你当前没有屏蔽在线玩家。"
+    list: "&7已屏蔽在线玩家：&f{players}"
+    self: "&c不能屏蔽自己。"
+    added: "&a已屏蔽 {player}。"
+    already: "&c你已经屏蔽了 {player}。"
+    removed: "&a已取消屏蔽 {player}。"
+    missing: "&c你没有屏蔽 {player}。"
+  nickname:
+    disabled: "&c昵称功能当前已关闭。"
+    reset: "&a已恢复使用真实名称。"
+    too-long: "&c昵称长度不能超过 {maximum} 个字符。"
+    set: "&a昵称已设置为 {nickname}。"
+    current: "&7当前聊天名称：&f{nickname}"

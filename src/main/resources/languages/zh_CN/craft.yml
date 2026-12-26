@@ -1,0 +1,26 @@
+craft:
+  ui:
+    title: "&8自制工作台"
+    type-name: "&e装备类型：{type}"
+    type-lore-action: "&7左键选择下一种，右键选择上一种"
+    type-lore-id: "&8内部类型：{type-id}"
+    craft-name: "&a开始制作"
+    craft-lore: "&7消耗已放入的材料并制作装备"
+    close-name: "&c关闭"
+  messages:
+    unavailable: "&c自制模块当前不可用。"
+    invalid-material: "&c只能放入 Erdavia material 类型物品。"
+    full: "&c八个材料槽均已占用。"
+    empty: "&c请至少放入一种材料。"
+    incompatible-requirements: "&c这些材料的职业需求互不兼容，无法制作。"
+    success: "&a成功制作 {type}。"
+  display:
+    base-name: "自制装备"
+    rarity: "&7品质：{rarity}"
+    type: "&7类型：{equipment-type}"
+    overall: "&d整体品质：&f{overall%}"
+    arcane: "&7奥术自制装备"
+    accessory: "&7自制饰品"
+    damage: "&c伤害：&f{damage} &8[品质 {damage%}]"
+    walk-speed: "&e移动速度：&f{walk_speed} &8[品质 {walk_speed%}]"
+    mana-regen: "&b法力恢复：&f{mana_regen} &8[品质 {mana_regen%}]"

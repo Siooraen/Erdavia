@@ -7,7 +7,7 @@ import com.erdavia.util.ConfigurationUtil.requiredSection
 import com.erdavia.util.ConfigurationUtil.requiredString
 import com.erdavia.util.ConfigurationUtil.requiredStringList
 import org.bukkit.Material
-import org.bukkit.Sound
+import com.erdavia.util.UiSoundSettings
 import taboolib.module.configuration.Configuration
 
 data class GuildIconSettings(
@@ -40,20 +40,6 @@ data class GuildScreenSettings(
     fun button(id: String): GuildButtonSettings = buttons[id] ?: error("Missing Guild UI button '$id'.")
 }
 
-data class GuildSoundSettings(val enabled: Boolean, val sound: Sound, val volume: Float, val pitch: Float) {
-    companion object {
-        fun read(config: Configuration, path: String): GuildSoundSettings {
-            val enabled = config.requiredBoolean("$path.enabled")
-            val sound = runCatching { Sound.valueOf(config.requiredString("$path.sound").uppercase()) }
-                .getOrElse { error("Unknown Guild sound at $path.sound") }
-            val volume = config.getString("$path.volume")?.toFloatOrNull() ?: config.getDouble("$path.volume").toFloat()
-            val pitch = config.getString("$path.pitch")?.toFloatOrNull() ?: config.getDouble("$path.pitch").toFloat()
-            require(volume >= 0f && pitch > 0f)
-            return GuildSoundSettings(enabled, sound, volume, pitch)
-        }
-    }
-}
-
 data class GuildUiSettings(
     val main: GuildScreenSettings,
     val info: GuildScreenSettings,
@@ -72,8 +58,8 @@ data class GuildUiSettings(
     val bannerPatternIcon: GuildIconSettings,
     val bannerPatternColorIcon: GuildIconSettings,
     val logIcons: Map<String, GuildIconSettings>,
-    val buttonSounds: Map<String, GuildSoundSettings>,
-    val sounds: Map<String, GuildSoundSettings>,
+    val buttonSounds: Map<String, UiSoundSettings>,
+    val sounds: Map<String, UiSoundSettings>,
 ) {
     companion object {
         private fun screen(config: Configuration, path: String, actions: Set<String>, content: Boolean = false): GuildScreenSettings {
@@ -101,10 +87,10 @@ data class GuildUiSettings(
                 GuildIconSettings.read(config, "ui.logs.log-icons.$key")
             }
             val sounds = config.requiredSection("ui.vault.operation-sounds").getKeys(false).associateWith { key ->
-                GuildSoundSettings.read(config, "ui.vault.operation-sounds.$key")
+                UiSoundSettings.read(config, "ui.vault.operation-sounds.$key")
             }
             val buttonSounds = config.requiredSection("ui.sounds.buttons").getKeys(false).associateWith { key ->
-                GuildSoundSettings.read(config, "ui.sounds.buttons.$key")
+                UiSoundSettings.read(config, "ui.sounds.buttons.$key")
             }
             return GuildUiSettings(
                 main = screen(config, "ui.main", setOf("info", "members", "vault", "banner", "logs", "close")),
@@ -178,6 +164,9 @@ data class GuildSettings(
     val defaultBannerColor: org.bukkit.DyeColor,
     val ui: GuildUiSettings,
 ) {
+    fun validTag(tag: String): Boolean =
+        tag.length in tagMinimumLength..tagMaximumLength && tag.all { it in 'A'..'Z' }
+
     fun level(level: Int): GuildLevelSettings = levelSettings.first { level in it.fromLevel..it.toLevel }
     val maximumLevel: Int get() = levelSettings.maxOf { it.toLevel }
 

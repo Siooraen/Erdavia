@@ -38,6 +38,8 @@ class Player(
         var inventory: PlayerInventorySnapshot,
         var vault: VaultSnapshot,
     ) {
+        fun summary() = PlayerProfileSummary(id, creationOrder, displayName, playerClass, level)
+
         fun snapshot(): PlayerProfileSnapshot = PlayerProfileSnapshot(
             id = id,
             creationOrder = creationOrder,
@@ -99,9 +101,6 @@ class Player(
             val state = ProfileState.from(snapshot)
             require(profileStates.put(state.id, state) == null) { "Duplicate player profile '${state.id}'." }
         }
-        require(profileStates.values.map(ProfileState::creationOrder).distinct().size == profileStates.size) {
-            "Player profile creation orders must be unique."
-        }
         activeId = activeProfileId.takeIf(String::isNotBlank)?.let(::normalizeProfileId).orEmpty()
         require(activeId.isEmpty() || activeId in profileStates) {
             "Active player profile '$activeProfileId' does not exist."
@@ -111,6 +110,8 @@ class Player(
             normalizeProfileId(it.profile.id)
             recycledProfiles[it.profile.id] = it
         }
+        val orders = profileStates.values.map { it.creationOrder } + recycledProfiles.values.map { it.profile.creationOrder }
+        require(orders.distinct().size == orders.size) { "Profile creation order must be unique across active and recycled profiles." }
     }
 
     val activeProfileId: String
@@ -196,15 +197,16 @@ class Player(
     fun profileCount(): Int = profileStates.size
 
     @Synchronized
-    fun profiles(): List<PlayerProfileSummary> = profileStates.values.sortedBy { it.creationOrder }.map { profile ->
-        PlayerProfileSummary(
-            id = profile.id,
-            creationOrder = profile.creationOrder,
-            displayName = profile.displayName,
-            playerClass = profile.playerClass,
-            level = profile.level,
-        )
-    }
+    fun profiles(): List<PlayerProfileSummary> =
+        profileStates.values.sortedBy(ProfileState::creationOrder).map(ProfileState::summary)
+
+    @Synchronized
+    internal fun currentProfile(): PlayerProfileSummary? = profileStates[activeId]?.summary()
+
+    @Synchronized
+    internal fun directoryEntry() = AccountDirectory.Entry(
+        name, currentProfile(), recycledProfiles.values.minOfOrNull(RecycledProfileSnapshot::expiresAt),
+    )
 
     @Synchronized
     fun hasProfile(id: String): Boolean = runCatching { normalizeProfileId(id) in profileStates }.getOrDefault(false)
@@ -260,6 +262,9 @@ class Player(
         profileStates[entry.profile.id] = ProfileState.from(entry.profile)
         return true
     }
+
+    @Synchronized
+    fun hasExpiredTrash(now: Long): Boolean = recycledProfiles.values.any { it.expiresAt <= now }
 
     @Synchronized
     fun expireTrash(now: Long): Boolean = recycledProfiles.entries.removeIf { it.value.expiresAt <= now }

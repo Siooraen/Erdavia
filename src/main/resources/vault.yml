@@ -142,7 +142,6 @@ purchase-ui:
       custom-model-data: 0
       name: "@lang:vault.confirm"
       lore: ["@lang:vault.unlock-lore"]
-      sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }
     cancel:
       enabled: true
       action: cancel
@@ -151,4 +150,3 @@ purchase-ui:
       custom-model-data: 0
       name: "@lang:vault.cancel"
       lore: []
-      sound: { enabled: true, sound: UI_BUTTON_CLICK, volume: 1.0, pitch: 1.0 }

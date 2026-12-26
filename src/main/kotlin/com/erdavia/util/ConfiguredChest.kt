@@ -46,7 +46,7 @@ data class ConfiguredButton(
     val action: String,
     val targetPage: Int?,
     val icon: ConfiguredIcon,
-    val sound: UiSoundSettings,
+    val sound: UiSoundSettings?,
 )
 
 data class ConfiguredChest(
@@ -70,7 +70,7 @@ data class ConfiguredChest(
                 require(slot in 0 until rows * 9 && slot !in slots) { "Button overlaps storage or is out of range: $p" }
                 val page = if (action == "jump") config.requiredInt("$p.page").also { require(it > 0) } else null
                 ConfiguredButton(key, slot, action, page, ConfiguredIcon.read(config, p),
-                    if (config.getConfigurationSection("$p.sound") != null) UiSoundSettings.read(config, "$p.sound") else UiSoundSettings.DISABLED)
+                    if (config.contains("$p.sound")) UiSoundSettings.read(config, "$p.sound") else null)
             }
             require(buttons.map { it.slot }.distinct().size == buttons.size) { "Duplicate menu button slots at $path" }
             return ConfiguredChest(config.requiredString("$path.title"), rows, slots, buttons)

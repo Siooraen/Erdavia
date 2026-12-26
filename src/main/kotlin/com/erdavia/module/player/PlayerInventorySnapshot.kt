@@ -1,6 +1,7 @@
 package com.erdavia.module.player
 
 import com.erdavia.util.ItemStackSerialization
+import org.bukkit.inventory.ItemStack
 import org.bukkit.entity.Player as BukkitPlayer
 
 data class PlayerInventorySnapshot(
@@ -27,26 +28,30 @@ data class PlayerInventorySnapshot(
             offHand = "",
         )
 
-        fun capture(player: BukkitPlayer): PlayerInventorySnapshot {
+        fun capture(player: BukkitPlayer, cursor: ItemStack? = player.itemOnCursor): PlayerInventorySnapshot {
             val inventory = player.inventory
             return PlayerInventorySnapshot(
                 heldSlot = inventory.heldItemSlot,
                 storage = inventory.storageContents.map(ItemStackSerialization::encode),
                 armor = inventory.armorContents.map(ItemStackSerialization::encode),
                 offHand = ItemStackSerialization.encode(inventory.itemInOffHand),
-                cursor = ItemStackSerialization.encode(player.itemOnCursor),
+                cursor = ItemStackSerialization.encode(cursor),
             )
         }
     }
 
     fun apply(player: BukkitPlayer) {
+        // Decode the complete snapshot before replacing a single live inventory slot.
+        val contents = storage.map(ItemStackSerialization::decode).toTypedArray()
+        val equipment = armor.map(ItemStackSerialization::decode).toTypedArray()
+        val secondary = ItemStackSerialization.decode(offHand)
+        val held = ItemStackSerialization.decode(cursor)
         val inventory = player.inventory
-        inventory.clear()
-        inventory.storageContents = storage.map(ItemStackSerialization::decode).toTypedArray()
-        inventory.armorContents = armor.map(ItemStackSerialization::decode).toTypedArray()
-        inventory.setItemInOffHand(ItemStackSerialization.decode(offHand))
+        inventory.storageContents = contents
+        inventory.armorContents = equipment
+        inventory.setItemInOffHand(secondary)
         inventory.heldItemSlot = heldSlot
-        player.setItemOnCursor(ItemStackSerialization.decode(cursor))
+        player.setItemOnCursor(held)
         player.updateInventory()
     }
 }

@@ -64,7 +64,8 @@ internal object ItemVisuals {
 
     fun text(value: String): String {
         val settings = ItemModule.visuals
-        val legacy = color(value)
+        val legacy = if ('&' in value) color(value) else value
+        if ("[icon:" !in legacy) return legacy
         return iconToken.replace(legacy) { match ->
             val key = match.groupValues[1].lowercase(Locale.ROOT).takeIf { it in settings.icons } ?: settings.defaultIcon
             val glyph = settings.icons.getValue(key)

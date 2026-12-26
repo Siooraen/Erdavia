@@ -48,22 +48,32 @@ object CurrencyModule : ErdaviaModule {
 
     fun setBalance(player: Player, amount: Long) {
         require(amount in 0..settings.maximumBalance) { "Currency balance is outside the configured range." }
-        player.setCurrency(amount)
-        PlayerModule.save(player)
+        changeBalance(player) {
+            player.setCurrency(amount)
+            true
+        }
     }
 
     fun deposit(player: Player, amount: Long): Boolean {
         require(amount >= 0L) { "Currency amount must be non-negative." }
-        if (!player.depositCurrency(amount, settings.maximumBalance)) return false
-        PlayerModule.save(player)
-        return true
+        return changeBalance(player) { player.depositCurrency(amount, settings.maximumBalance) }
     }
 
     fun withdraw(player: Player, amount: Long): Boolean {
         require(amount >= 0L) { "Currency amount must be non-negative." }
-        if (!player.withdrawCurrency(amount)) return false
-        PlayerModule.save(player)
-        return true
+        return changeBalance(player) { player.withdrawCurrency(amount) }
+    }
+
+    private inline fun changeBalance(player: Player, change: () -> Boolean): Boolean = synchronized(transactionLock) {
+        val original = player.currency
+        if (!change()) return@synchronized false
+        try {
+            PlayerModule.save(player)
+            true
+        } catch (error: Exception) {
+            player.setCurrency(original)
+            throw error
+        }
     }
 
     fun format(viewer: CommandSender?, amount: Long): String {
@@ -92,8 +102,8 @@ object CurrencyModule : ErdaviaModule {
         }.getOrElse { error ->
             from.setCurrency(oldFrom)
             to.setCurrency(oldTo)
-            runCatching { PlayerModule.save(from) }
-            runCatching { PlayerModule.save(to) }
+            runCatching { PlayerModule.save(from) }.onFailure(error::addSuppressed)
+            runCatching { PlayerModule.save(to) }.onFailure(error::addSuppressed)
             throw error
         }
     }

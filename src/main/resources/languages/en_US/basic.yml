@@ -1,0 +1,28 @@
+basic:
+  heal:
+    sender: "&a{player} has been healed."
+    target: "&aYou have been healed."
+  gamemode:
+    invalid: "&cInvalid game mode."
+    sender: "&aSet {player}'s game mode to {mode}."
+    target: "&aYour game mode was set to {mode}."
+  speed:
+    invalid: "&cSpeed must be between -10 and 10, or reset."
+    sender-fly: "&aUpdated {player}'s flying speed."
+    sender-walk: "&aUpdated {player}'s walking speed."
+    target-fly: "&aYour flying speed was updated."
+    target-walk: "&aYour walking speed was updated."
+  spawn-updated: "&aUpdated the spawn point for world {world}."
+  lore:
+    line-range: "&cLine number must be between 1 and {maximum}."
+    invalid-line: "&cInvalid line number."
+    empty: "&cThis item has no lore."
+    updated: "&aItem lore updated."
+    name-updated: "&aItem name updated."
+    hold-item: "&cHold an item first."
+  command-filter:
+    blocked: "&cUnknown command."
+  help:
+    title: "&6Erdavia Help"
+    basic: "&e/heal /gamemode /flyspeed /walkspeed /setspawn /lore"
+    language: "&e/language <zh_CN|en_US> &7Change language"

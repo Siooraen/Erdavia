@@ -2,6 +2,7 @@ package com.erdavia.module.item
 
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.item.ItemStack as NmsItemStack
 import net.minecraft.world.item.component.CustomData
 import org.bukkit.craftbukkit.inventory.CraftItemStack
 import org.bukkit.inventory.ItemStack
@@ -31,6 +32,11 @@ internal object ItemComponentCodec {
 
     fun read(item: ItemStack): ManagedItemData? {
         val nms = runCatching { CraftItemStack.asNMSCopy(item) }.getOrNull() ?: return null
+        return read(nms)
+    }
+
+    /** Outbound packets already carry an NMS stack. Inspect the component before converting it. */
+    fun read(nms: NmsItemStack): ManagedItemData? {
         val component = nms.get(DataComponents.CUSTOM_DATA) ?: return null
         val root = component.copyTag().getCompound(ROOT).orElse(null) ?: return null
         val id = root.getString(ID).orElse(null) ?: return null

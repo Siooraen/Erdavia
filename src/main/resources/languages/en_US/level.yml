@@ -1,0 +1,16 @@
+level:
+  effects:
+    message: "&aYour level increased to &e{level}&a!"
+    title: "&6Level Up"
+    subtitle: "&fCurrent level: &e{level}"
+    actionbar: "&aLevel {level} &8· &7Next level requires {required} experience"
+    level-10: "&6Milestone reached: &eyou are now level 10!"
+    level-50-title: "&dNew Milestone"
+    level-50-subtitle: "&fYou reached level &e50"
+  command:
+    disabled: "&cThe level module is disabled."
+    invalid-level: "&cLevel must be within the configured minimum and maximum."
+    invalid-experience: "&cExperience must be a non-negative integer."
+    updated: "&aUpdated {player} to level {level} with {experience} experience."
+    info: "&e{player} &7Level: &f{level} &7Experience: &f{experience}&7/&f{required}"
+    maximum: "MAX"

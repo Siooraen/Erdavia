@@ -1,0 +1,16 @@
+level:
+  effects:
+    message: "&a你的等级提升到了 &e{level}&a！"
+    title: "&6等级提升"
+    subtitle: "&f当前等级：&e{level}"
+    actionbar: "&a等级 {level} &8· &7下一等级需要 {required} 经验"
+    level-10: "&6里程碑达成：&e你已升至 10 级！"
+    level-50-title: "&d新的里程碑"
+    level-50-subtitle: "&f你已升至 &e50 &f级"
+  command:
+    disabled: "&c等级模块当前已关闭。"
+    invalid-level: "&c等级必须位于配置的最低等级与最高等级之间。"
+    invalid-experience: "&c经验必须是非负整数。"
+    updated: "&a已将 {player} 的进度更新为等级 {level}、经验 {experience}。"
+    info: "&e{player} &7等级：&f{level} &7经验：&f{experience}&7/&f{required}"
+    maximum: "已满级"

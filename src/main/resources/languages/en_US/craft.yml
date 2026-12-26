@@ -1,0 +1,26 @@
+craft:
+  ui:
+    title: "&8Crafting Workbench"
+    type-name: "&eEquipment type: {type}"
+    type-lore-action: "&7Left-click next; right-click previous"
+    type-lore-id: "&8Internal type: {type-id}"
+    craft-name: "&aCraft"
+    craft-lore: "&7Consume inserted materials and craft equipment"
+    close-name: "&cClose"
+  messages:
+    unavailable: "&cThe crafting module is unavailable."
+    invalid-material: "&cOnly Erdavia material items can be inserted."
+    full: "&cAll eight material slots are occupied."
+    empty: "&cInsert at least one material."
+    incompatible-requirements: "&cThese materials have incompatible class requirements and cannot be crafted together."
+    success: "&aCrafted {type}."
+  display:
+    base-name: "Crafted Equipment"
+    rarity: "&7Rarity: {rarity}"
+    type: "&7Type: {equipment-type}"
+    overall: "&dOverall quality: &f{overall%}"
+    arcane: "&7Arcane crafted equipment"
+    accessory: "&7Crafted accessory"
+    damage: "&cDamage: &f{damage} &8[Quality {damage%}]"
+    walk-speed: "&eWalk Speed: &f{walk_speed} &8[Quality {walk_speed%}]"
+    mana-regen: "&bMana Regen: &f{mana_regen} &8[Quality {mana_regen%}]"

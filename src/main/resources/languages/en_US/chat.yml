@@ -1,0 +1,23 @@
+chat:
+  formats:
+    global: "&7{display_name} &8» &f{message}"
+    private: "&8[Message] &7{sender} &8→ &7{receiver}&8: &f{message}"
+  self-message: "&cYou cannot message yourself."
+  blocked-by: "&cYou are blocked by {player}."
+  msg-usage: "&cUsage: /msg <player> <message>"
+  no-reply-target: "&cThere is no online player to reply to. Use /msg first."
+  reply-usage: "&cUsage: /r <message>"
+  ignore:
+    empty: "&7You are not ignoring any online players."
+    list: "&7Ignored online players: &f{players}"
+    self: "&cYou cannot ignore yourself."
+    added: "&aNow ignoring {player}."
+    already: "&cYou already ignore {player}."
+    removed: "&aNo longer ignoring {player}."
+    missing: "&cYou do not ignore {player}."
+  nickname:
+    disabled: "&cNicknames are currently disabled."
+    reset: "&aYour real name is now used."
+    too-long: "&cNickname length cannot exceed {maximum} characters."
+    set: "&aNickname set to {nickname}."
+    current: "&7Current chat name: &f{nickname}"

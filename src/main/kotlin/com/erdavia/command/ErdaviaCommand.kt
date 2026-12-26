@@ -26,8 +26,9 @@ object ErdaviaCommand {
     @CommandBody
     val reload = subCommand {
         execute<CommandSender> { sender, _, _ ->
-            ModuleManager.reloadAll()
-            sender.localized("core.reloaded")
+            val failed = ModuleManager.reloadAll()
+            if (failed == null) sender.localized("core.reloaded")
+            else sender.localized("core.reload-failed", "module" to failed)
         }
     }
 }

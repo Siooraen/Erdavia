@@ -1,0 +1,14 @@
+currency:
+  name: "金币"
+  symbol: "¤"
+  command:
+    disabled: "&c货币模块当前已关闭。"
+    balance: "&7当前余额：&e{balance}"
+    invalid-amount: "&c数量必须是有效的非负整数。"
+    updated: "&a已将 {player} 的余额更新为 {balance}。"
+    maximum: "&c目标余额会超过配置的上限。"
+    insufficient: "&c余额不足。"
+    paid: "&a已向 {player} 支付 {amount}。"
+    received: "&a你收到了 {player} 支付的 {amount}。"
+    same-account: "&c不能向自己转账。"
+    failed: "&c转账失败，请稍后重试。"

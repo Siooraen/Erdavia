@@ -1,0 +1,86 @@
+friend:
+  time:
+    days-hours: "{days}d {hours}h"
+    hours-minutes: "{hours}h {minutes}m"
+    minutes: "{minutes}m"
+  chat:
+    friend-name-format: "&a[Friend] {name}"
+  status:
+    online: "&aOnline"
+    offline: "&7Offline"
+    ignored: "&cIgnored"
+  notification:
+    toast: "&aFriend {display_name} is online"
+    chat: "&aFriend &f{display_name} &ais online as {class} &fLv.{level}&a."
+    pending: "&eYou have {count} pending friend request(s). Use /friend to review them."
+  messages:
+    disabled: "&cThe friend module is disabled."
+    player-missing: "&cNo Erdavia player data exists for {player}."
+    self: "&cYou cannot send a friend request to yourself."
+    ignored: "&cThis operation is blocked by an ignore relationship."
+    already-friends: "&eYou and {player} are already friends."
+    already-sent: "&eYou already sent a friend request to {player}."
+    request-missing: "&cThat friendship or request no longer exists."
+    sender-friend-limit: "&cYou have reached your friend limit."
+    target-friend-limit: "&c{player} has reached their friend limit."
+    incoming-limit: "&c{player} has reached their incoming request limit."
+    outgoing-limit: "&cYou have reached your outgoing request limit."
+    storage-failure: "&cFriend data could not be saved; the operation was rolled back."
+    success: "&aOperation completed."
+    sent: "&aSent a friend request to {player}."
+    auto-accepted: "&a{player} had already invited you, so you are now friends."
+    accepted: "&aAccepted {player}'s friend request."
+    accepted-by: "&a{player} accepted your friend request."
+    accepted-offline: "&aWhile you were offline, {player} accepted your friend request."
+    denied: "&eDenied {player}'s friend request."
+    cancelled: "&eCancelled your friend request to {player}."
+    removed: "&eRemoved {player} from your friends."
+  ui:
+    title:
+      friends: "&8Friends &7({page}/{pages})"
+      incoming: "&8Incoming Friend Requests &7({page}/{pages})"
+      outgoing: "&8Outgoing Friend Requests &7({page}/{pages})"
+    previous:
+      name: "&ePrevious Page"
+      lore: "&7Go to page {page}"
+    next:
+      name: "&eNext Page"
+      lore: "&7Go to page {page}"
+    tabs:
+      friends:
+        name: "&aFriends"
+        lore: "&7{count} friend(s)"
+      incoming:
+        name: "&eIncoming"
+        lore: "&7{count} pending request(s)"
+      outgoing:
+        name: "&bOutgoing"
+        lore: "&7{count} pending request(s)"
+    head:
+      friends:
+        name: "&f{player}"
+        status: "&7Status: {status}"
+        profile: "&7Profile: &f{profile}"
+        class: "&7Class: &f{class} &8({class_id})"
+        level: "&7Level: &f{level}"
+        action: "&cShift-right-click to remove"
+      incoming:
+        name: "&e{player}"
+        sent-at: "&7Sent: &f{sent_at}"
+        expires-at: "&7Expires: &f{expires_at}"
+        remaining: "&7Remaining: &f{remaining}"
+        action: "&aLeft-click accept &8· &cRight-click deny"
+      outgoing:
+        name: "&b{player}"
+        sent-at: "&7Sent: &f{sent_at}"
+        expires-at: "&7Expires: &f{expires_at}"
+        remaining: "&7Remaining: &f{remaining}"
+        action: "&cRight-click to cancel"
+    delete:
+      title: "&8Remove Friend {player}"
+      confirm:
+        name: "&cRemove {player}"
+        lore: "&7This removes the friendship for both players"
+      cancel:
+        name: "&aCancel"
+        lore: "&7Return to the friend list"

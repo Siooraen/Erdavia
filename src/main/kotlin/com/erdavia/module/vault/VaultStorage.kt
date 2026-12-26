@@ -1,11 +1,9 @@
 package com.erdavia.module.vault
 
 import org.bukkit.Location
+import com.erdavia.util.YamlFiles
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 data class VaultBlock(val world: UUID, val x: Int, val y: Int, val z: Int) {
@@ -20,7 +18,7 @@ class VaultStorage(private val file: File) {
 
     fun load() {
         if (!file.exists()) { entries = emptyMap(); return }
-        val yaml = YamlConfiguration().apply { load(file) }
+        val yaml = YamlFiles.read(file)
         require(yaml.getInt("schema-version") == 1)
         val section = requireNotNull(yaml.getConfigurationSection("blocks"))
         val result = linkedMapOf<VaultBlock, VaultKind>()
@@ -56,27 +54,18 @@ class VaultStorage(private val file: File) {
     }
 
     private fun commit(updated: Map<VaultBlock, VaultKind>) {
-        check(file.parentFile.exists() || file.parentFile.mkdirs())
-        val temporary = Files.createTempFile(file.parentFile.toPath(), ".blocks-", ".tmp")
-        try {
-            val yaml = YamlConfiguration()
-            yaml.set("schema-version", 1)
-            yaml.createSection("blocks")
-            updated.entries.forEachIndexed { index, (block, kind) ->
-                val p = "blocks.$index"
-                yaml.set("$p.world", block.world.toString())
-                yaml.set("$p.x", block.x)
-                yaml.set("$p.y", block.y)
-                yaml.set("$p.z", block.z)
-                yaml.set("$p.kind", kind.name)
-            }
-            yaml.save(temporary.toFile())
-            try {
-                Files.move(temporary, file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-            entries = updated
-        } finally { Files.deleteIfExists(temporary) }
+        val yaml = YamlConfiguration()
+        yaml.set("schema-version", 1)
+        yaml.createSection("blocks")
+        updated.entries.forEachIndexed { index, (block, kind) ->
+            val p = "blocks.$index"
+            yaml.set("$p.world", block.world.toString())
+            yaml.set("$p.x", block.x)
+            yaml.set("$p.y", block.y)
+            yaml.set("$p.z", block.z)
+            yaml.set("$p.kind", kind.name)
+        }
+        YamlFiles.write(file, yaml)
+        entries = updated
     }
 }

@@ -80,17 +80,20 @@ object ChatModule : ErdaviaModule {
             GuildChat.send(player, message)
             return
         }
+        val cleanMessage = message.stripColors()
+        val name = displayName(player)
         Bukkit.getOnlinePlayers().forEach { receiver ->
             if (!data(receiver).ignored.contains(player.uniqueId)) {
                 receiver.sendMessage(color(LanguageModule.resolve(receiver, settings.format)
                     .replace("{player}", player.name)
-                    .replace("{display_name}", displayName(player))
-                    .replace("{message}", message.stripColors())))
+                    .replace("{display_name}", name)
+                    .replace("{message}", cleanMessage)))
             }
         }
     }
 
     fun sendPrivate(sender: BukkitPlayer, target: BukkitPlayer, message: String) {
+        val cleanMessage = message.stripColors()
         listOf(sender, target).forEach { receiver ->
             val senderName = if (receiver.uniqueId == sender.uniqueId) displayName(sender)
                 else FriendModule.formatPrivateName(receiver, sender.uniqueId, displayName(sender))
@@ -99,7 +102,7 @@ object ChatModule : ErdaviaModule {
             receiver.sendMessage(color(LanguageModule.resolve(receiver, settings.privateFormat)
                 .replace("{sender}", senderName)
                 .replace("{receiver}", targetName)
-                .replace("{message}", message.stripColors())))
+                .replace("{message}", cleanMessage)))
         }
         if (settings.messageSound) {
             sender.playSound(sender.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.6f)
@@ -130,13 +133,14 @@ object ChatModule : ErdaviaModule {
     }
 
     private fun loadData() {
-        data.clear()
-        runCatching {
-            data.putAll(storage.load())
-            pendingSave = false
-        }.onFailure {
-            warning(LanguageModule.defaultText("logs.chat-load-failed", "error" to it.message))
+        val loaded = try {
+            storage.load()
+        } catch (ex: Exception) {
+            throw IllegalStateException(LanguageModule.defaultText("logs.chat-load-failed", "error" to ex.message), ex)
         }
+        data.clear()
+        data.putAll(loaded)
+        pendingSave = false
     }
 
     @SubscribeEvent

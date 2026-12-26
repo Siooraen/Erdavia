@@ -1,0 +1,70 @@
+player:
+  trash:
+    title: "&8Profile trash"
+    previous: "&ePrevious page"
+    next: "&eNext page"
+    back: "&cBack"
+    entry-name: "&6Profile trash"
+    entry-lore: "&7Click to browse recycled profiles"
+    profile-name: "&f{name}"
+    profile-lore: "&7Remaining: &e{seconds}s\n&aLeft-click to restore\n&7Automatically deleted on expiry"
+    restored: "&aProfile restored."
+  profile:
+    trash-full: "&cTrash is full. Restore a profile or wait for an entry to expire."
+    expired: "&cThis profile has expired."
+    inventory-busy: "&cPut down the cursor item before switching profiles."
+    title: "&6Player Attributes"
+    no-active-profile: "&cThis player has no active profile."
+    ui:
+      title: "&8Select Profile"
+      class-title: "&8Choose a Class"
+      profile-name: "&f{name}"
+      profile-lore: |-
+        &7Profile ID: &f{id}
+        &7Class: &f{class}
+        &7Level: &f{level}
+        &eLeft-click to select this profile
+        &bRight-click to rename
+        &cShift + right-click to delete
+      create-name: "&aCreate Profile"
+      create-lore: "&7Choose a class and create a new profile."
+      info-name: "&eProfile Manager"
+      info-lore: |-
+        &7Profiles: &f{count}/{maximum}
+        &cYou must select or create a profile before playing.
+      class-name: "&e{class}"
+      class-lore: |-
+        &7Create a new profile as {class}.
+        &eClick to confirm this class.
+      back-name: "&cBack"
+      back-lore: "&7Return to profile selection."
+      selected: "&aSelected profile {name}."
+      delete-title: "&8Recycle Profile"
+      delete-confirm-name: "&aMove to Recycle Bin"
+      delete-confirm-lore: "&7Restore before expiry; expired profiles are permanently deleted."
+      delete-cancel-name: "&cCancel"
+      delete-cancel-lore: "&7Return to the profile manager."
+      rename-prompt: "&eEnter a new name for profile {id} in chat."
+      input-cancel-hint: "&7Enter {word} to cancel."
+      input-cancelled: "&eProfile rename cancelled."
+    selection-required: "&cChoose or create a profile before using commands."
+    class: "&7Class: &f{class}"
+    switched: "&aSwitched to profile {id} ({name})."
+    created: "&aCreated a {class} profile named {name}; select it from the list to enter."
+    renamed: "&aRenamed profile {id} to {name}."
+    deleted: "&aMoved profile {id} to the recycle bin."
+    invalid-id: "&cProfile ID must be a system-generated UUID."
+    invalid-name: "&cProfile name is invalid or too long."
+    missing: "&cProfile not found."
+    limit: "&cYou have reached the profile limit."
+    active-delete: "&cSwitch profiles before deleting the active profile."
+    already-active: "&eThat profile is already active."
+    storage-failure: "&cThe profile operation could not be saved."
+    level: "&7Level: &f{level}"
+    skill: "&7{skill}: &f{points}"
+    invalid-class: "&cUnknown class."
+    invalid-skill: "&cUnknown skill point type."
+    invalid-points: "&cSkill points must be a non-negative integer."
+    class-updated: "&aUpdated {player}'s class to {class}."
+    skill-updated: "&aUpdated {player}'s {skill} to {points}."
+  data-unavailable: "&cYour profile could not be loaded safely. Please contact an administrator."

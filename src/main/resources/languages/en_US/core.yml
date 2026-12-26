@@ -1,0 +1,43 @@
+language:
+  current: "&7Current language: &f{language}&7. Available: &f{languages}"
+  changed: "&aLanguage changed to {language}."
+  unknown: "&cUnknown language {input}. Use /language to list available languages."
+  save-failed: "&cCould not save the selected language. Please try again."
+
+core:
+  reloaded: "&aErdavia configuration and language files reloaded."
+  enabled: "Erdavia v{version} enabled."
+  module-enabled: "Module '{module}' enabled."
+  development-version: "development"
+  reload-failed: "&cReload failed in {module}. See the console for details."
+
+logs:
+  player-load-failed: "Unable to load player {player}: {error}"
+  player-save-failed: "Unable to save player {player}: {error}"
+  player-profile-operation-failed: "Unable to save profile operation for {player}: {error}"
+  chat-load-failed: "Unable to load chat data: {error}"
+  chat-save-failed: "Unable to save chat data: {error}"
+  friend-save-failed: "Unable to save friend data: {error}"
+  item-packet-render-failed: "Unable to render managed item packet {packet}: {error}"
+  item-file-read-failed: "Unable to read {category} item file '{file}': {error}"
+  item-file-section-missing: "Unable to load {category} item file '{file}': missing top-level items section."
+  item-definition-load-failed: "Unable to load {category} item '{item}' from '{file}': {error}"
+  item-admin-operation-failed: "Item administration failed for player {player}: {error}"
+  level-reward-failed: "Level reward extension failed: {error}"
+  level-effect-failed: "Level-up display effect failed: {error}"
+  trademarket-storage-failed: "Trade market storage operation {operation} failed: {error}"
+  guild-save-failed: "Unable to save guild {guild}: {error}"
+
+common:
+  no-permission: "&cYou do not have permission to perform this action."
+  player-not-found: "&cOnline player {player} was not found."
+  none: "None"
+  unset: "Not set"
+  input:
+    cancel-word: "cancel"
+    clear-word: "clear"
+  buttons:
+    previous: "&ePrevious page"
+    next: "&eNext page"
+    close: "&cClose"
+    back: "&7Back"

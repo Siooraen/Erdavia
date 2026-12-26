@@ -6,6 +6,7 @@ import com.erdavia.util.CommandUtil.localized
 import com.erdavia.util.setModelData
 import com.erdavia.util.ItemDisplayUtil
 import org.bukkit.Bukkit
+import org.bukkit.event.inventory.ClickType
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.entity.Player as BukkitPlayer
@@ -32,25 +33,17 @@ object PlayerProfileMenu {
     private val sessions = ConcurrentHashMap<UUID, Session>()
 
     fun open(player: BukkitPlayer) {
-        PlayerModule.enterProfileSelection(player)
-        sessions.compute(player.uniqueId) { _, current ->
-            (current ?: Session(true, Screen.ROOT)).also { it.screen = Screen.ROOT }
-        }
-        openRoot(player)
+        if (PlayerModule.enterProfileSelection(player)) openRequired(player)
     }
 
     fun openRequired(player: BukkitPlayer) {
-        sessions.compute(player.uniqueId) { _, current ->
-            (current ?: Session(true, Screen.ROOT)).also { it.screen = Screen.ROOT }
-        }
+        if (!PlayerModule.requiresProfileSelection(player)) return
         openRoot(player)
     }
 
     fun openClassSelection(player: BukkitPlayer) {
-        val session = sessions.computeIfAbsent(player.uniqueId) {
-            PlayerModule.enterProfileSelection(player)
-            Session(true, Screen.CLASS)
-        }
+        if (!PlayerModule.enterProfileSelection(player)) return
+        val session = sessions.computeIfAbsent(player.uniqueId) { Session(true, Screen.CLASS) }
         session.screen = Screen.CLASS
         applyBlindness(player, session)
         val revision = ++session.revision
@@ -95,8 +88,8 @@ object PlayerProfileMenu {
         }
     }
 
-    fun forget(playerId: UUID) {
-        sessions.remove(playerId)
+    fun forget(player: BukkitPlayer) {
+        sessions.remove(player.uniqueId)?.let { clearBlindness(player, it) }
     }
 
     fun closeAll() {
@@ -168,7 +161,6 @@ object PlayerProfileMenu {
             is PlayerProfileOperationResult.Success, PlayerProfileOperationResult.AlreadyActive -> {
                 sessions[player.uniqueId]?.let { clearBlindness(player, it) }
                 sessions.remove(player.uniqueId)
-                player.closeInventory()
                 val selected = PlayerModule.accountData(player)?.profiles()?.first { it.id == profileId }
                     ?: return
                 player.localized(
@@ -229,11 +221,10 @@ object PlayerProfileMenu {
                 val result = PlayerModule.deleteProfile(player, profileId)
                 if (result is PlayerProfileOperationResult.Success) {
                     player.localized("player.profile.deleted", "id" to profileId)
-                    transition(player, Screen.ROOT, ::openRoot)
                 } else {
                     messageResult(player, result)
-                    transition(player, Screen.ROOT, ::openRoot)
                 }
+                transition(player, Screen.ROOT, ::openRoot)
             }
             set(
                 ui.deleteCancelSlot,
@@ -274,6 +265,7 @@ object PlayerProfileMenu {
                     set(settings.menu.contentSlots[index], settings.profileIcon.item(player,
                         "name" to resolveName(player, entry.profile.displayName), "id" to entry.profile.id,
                         "seconds" to ((entry.expiresAt - System.currentTimeMillis()).coerceAtLeast(0) / 1000))) {
+                        if (clickEventOrNull()?.click != ClickType.LEFT) return@set
                         play(player, "trash-restore")
                         val result = PlayerModule.restoreProfile(player, entry.profile.id)
                         if (result is PlayerProfileOperationResult.Success) player.localized("player.trash.restored")
@@ -283,7 +275,8 @@ object PlayerProfileMenu {
                 }
             settings.menu.buttons.forEach { button ->
                 set(button.slot, button.icon.item(player, "page" to page + 1, "pages" to pages)) {
-                    button.sound.play(player)
+                    val sound = button.sound ?: PlayerModule.currentSettings.profileUi.sounds.getValue("trash-${button.action}")
+                    sound.play(player)
                     when (button.action) {
                         "previous" -> openTrash(player, page - 1)
                         "next" -> openTrash(player, page + 1)
@@ -345,14 +338,13 @@ object PlayerProfileMenu {
         }
         player.addPotionEffect(
             PotionEffect(PotionEffectType.BLINDNESS, Int.MAX_VALUE, blindness.amplifier, false, false, false),
-            true,
         )
     }
 
     private fun clearBlindness(player: BukkitPlayer, session: Session) {
         if (!session.blindnessCaptured) return
         player.removePotionEffect(PotionEffectType.BLINDNESS)
-        session.previousBlindness?.let { player.addPotionEffect(it, true) }
+        session.previousBlindness?.let { player.addPotionEffect(it) }
         session.blindnessCaptured = false
         session.previousBlindness = null
     }
@@ -392,8 +384,7 @@ object PlayerProfileMenu {
     }
 
     private fun play(player: BukkitPlayer, key: String) {
-        PlayerModule.currentSettings.profileUi.sounds[key]?.takeIf { it.enabled }
-            ?.let { player.playSound(player.location, it.sound, it.volume, it.pitch) }
+        PlayerModule.currentSettings.profileUi.sounds[key]?.play(player)
     }
 
     private fun text(player: BukkitPlayer, key: String, vararg replacements: Pair<String, Any?>): String {

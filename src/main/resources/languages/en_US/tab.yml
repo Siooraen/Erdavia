@@ -1,0 +1,13 @@
+tab:
+  columns:
+    server: "&fServer"
+    friends: "&aFriends"
+    party: "&eParty"
+    guild: "&bGuild"
+  empty:
+    friends: "&7No friends"
+    party:
+      1: "&7Make a party"
+      2: "&7by typing:"
+      3: "&f/party create"
+    guild: "&7No guild"

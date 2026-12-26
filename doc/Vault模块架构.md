@@ -1,6 +1,6 @@
 # Vault 模块架构
 
-版本：1.5.0
+版本：1.6.0
 
 ## 数据归属
 
@@ -62,13 +62,13 @@ YamlPlayerStorage 采用同目录临时文件和原子替换；文件系统不�
 
 ## 垃圾桶联动
 
-回收存档保存完整 profile 快照及绝对 expires-at 毫秒时间；恢复保留 UUID、独立仓库物品和购买页数，恢复时不覆盖账号共享仓库及货币。到期判断包含离线/停服时间，到期条目立即不可恢复；后台按 cleanup-period-ticks 周期补充扫描队列，每 tick 最多处理一个账号并持久化清理。
+回收存档保存完整 profile 快照及绝对 expires-at 毫秒时间；恢复保留 UUID、独立仓库物品和购买页数，恢复时不覆盖账号共享仓库及货币。到期判断包含离线/停服时间，到期条目立即不可恢复；后台按 cleanup-period-ticks 周期将到期账号加入队列，每 tick 最多处理一个账号并持久化清理。
 
 ## 配置入口与部署
 
 - vault.yml：开关、默认入口类型、两种仓库的 maximum-pages / page-costs、主 UI、购买确认 UI。
 - player.yml：profiles.maximum-count、profiles.ui.trash 的保留期限、容量、清理周期和箱子 UI。
-- languages/zh_CN.yml / en_US.yml：vault.*、player.trash.* 和相关 profile 消息。
+- `languages/<语言 ID>/vault.yml` 与 `player.yml` 分别提供仓库和存档文字。
 - 详细字段和完整默认配置见使用文档。schema 固定为 1，不包含旧 ID 或旧玩家结构迁移。
 
-测试环境升级请停服，备份后由管理员另行移走旧 players 数据并更新 player.yml 和语言配置，再启动生成新数据；本次构建不自动删除服务器上的任何文件。
+已有服务器先停服备份。沿用相同存档结构时可保留玩家文件。旧版 `file` 语言配置的使用方式见[多语言与配置](多语言与配置.md)。

@@ -2,6 +2,7 @@ package com.erdavia.module.guild
 
 import com.erdavia.core.module.ErdaviaModule
 import com.erdavia.module.language.LanguageModule
+import com.erdavia.module.player.AccountDirectory
 import com.erdavia.module.player.PlayerModule
 import com.erdavia.util.CommandUtil.localized
 import org.bukkit.Bukkit
@@ -9,6 +10,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.player.PlayerExpChangeEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import taboolib.common.platform.event.EventPriority
 import taboolib.common.platform.event.SubscribeEvent
 import taboolib.common.platform.function.getDataFolder
 import taboolib.common.platform.function.warning
@@ -37,11 +39,14 @@ object GuildModule : ErdaviaModule {
         settings = GuildSettings.from(config)
         validateDynamicLanguageKeys()
         storage = GuildStorage(File(getDataFolder(), "guilds"))
-        guilds.clear(); playerGuilds.clear()
+        guilds.clear()
+        playerGuilds.clear()
+        val names = mutableSetOf<String>()
+        val tags = mutableSetOf<String>()
         storage.loadAll().forEach { guild ->
             GuildDataValidator.validate(guild, settings)
-            require(guilds.values.none { it.fullName.equals(guild.fullName, true) }) { "Duplicate guild name '${guild.fullName}'." }
-            require(guilds.values.none { it.tag.equals(guild.tag, true) }) { "Duplicate guild tag '${guild.tag}'." }
+            require(names.add(guild.fullName.lowercase(Locale.ROOT))) { "Duplicate guild name '${guild.fullName}'." }
+            require(tags.add(guild.tag.lowercase(Locale.ROOT))) { "Duplicate guild tag '${guild.tag}'." }
             val duplicateMember = guild.members.keys.firstOrNull(playerGuilds::containsKey)
             require(duplicateMember == null) { "Player $duplicateMember belongs to multiple guilds." }
             guilds[guild.id] = guild
@@ -63,12 +68,9 @@ object GuildModule : ErdaviaModule {
     override fun disable() {
         active = false
         GuildMenu.closeAll()
-        guilds.values.forEach { guild ->
-            runCatching { save(guild) }.onFailure { error ->
-                warning(LanguageModule.defaultText("logs.guild-save-failed", "guild" to guild.id, "error" to error.message))
-            }
-        }
-        guilds.clear(); playerGuilds.clear()
+        // Successful mutations have already been persisted. Never overwrite files on shutdown.
+        guilds.clear()
+        playerGuilds.clear()
     }
 
     fun guild(playerId: UUID): GuildSnapshot? = playerGuilds[playerId]?.let(guilds::get)
@@ -79,11 +81,7 @@ object GuildModule : ErdaviaModule {
         runCatching { UUID.fromString(input) }.getOrNull()?.takeIf(guilds::containsKey)?.let { return it }
         return guilds.values.firstOrNull { it.tag.equals(input, true) || it.fullName.equals(input, true) }?.id
     }
-    fun resolvePlayer(name: String): UUID? {
-        val normalized = name.trim()
-        Bukkit.getOnlinePlayers().firstOrNull { it.name.equals(normalized, true) }?.let { return it.uniqueId }
-        return PlayerModule.accountIds().firstOrNull { id -> PlayerModule.loadStrict(id)?.name?.equals(normalized, true) == true }
-    }
+    fun resolvePlayer(name: String): UUID? = AccountDirectory.resolve(name)
 
     fun create(player: Player, fullName: String, rawTag: String): GuildResult {
         if (!active) return GuildResult.Disabled
@@ -91,7 +89,7 @@ object GuildModule : ErdaviaModule {
         val name = fullName.trim()
         val tag = rawTag.trim().uppercase(Locale.ROOT)
         if (name.length !in settings.nameMinimumLength..settings.nameMaximumLength) return GuildResult.InvalidName
-        if (!tag.matches(Regex("[A-Z]{3,4}"))) return GuildResult.InvalidTag
+        if (!settings.validTag(tag)) return GuildResult.InvalidTag
         if (guilds.values.any { it.fullName.equals(name, true) }) return GuildResult.NameTaken
         if (guilds.values.any { it.tag.equals(tag, true) }) return GuildResult.TagTaken
         val id = UUID.randomUUID()
@@ -103,7 +101,8 @@ object GuildModule : ErdaviaModule {
         snapshot.logs += GuildLogEntry(System.currentTimeMillis(), player.uniqueId, player.name, GuildLogType.CREATE,
             GuildVaultKind.PUBLIC, targetId = player.uniqueId, targetName = player.name)
         if (runCatching { storage.save(snapshot) }.isFailure) return GuildResult.StorageFailure
-        guilds[id] = snapshot; playerGuilds[player.uniqueId] = id
+        guilds[id] = snapshot
+        playerGuilds[player.uniqueId] = id
         return GuildResult.Success
     }
 
@@ -233,7 +232,7 @@ object GuildModule : ErdaviaModule {
         val now = System.currentTimeMillis()
         if (guild.invitations.none { it.playerId == targetId && it.createdAt + settings.invitationLifetimeMillis > now }) return GuildResult.InvitationMissing
         if (guild.members.size >= settings.level(guild.level).maximumMembers) return GuildResult.MemberLimit
-        val targetName = Bukkit.getPlayer(targetId)?.name ?: PlayerModule.loadStrict(targetId)?.name ?: targetId.toString()
+        val targetName = AccountDirectory.name(targetId)
         val result = updateResult(guild.id) { candidate ->
             candidate.invitations.removeIf { it.createdAt + settings.invitationLifetimeMillis <= now }
             candidate.invitations.first { it.playerId == targetId }.approved = true
@@ -279,7 +278,7 @@ object GuildModule : ErdaviaModule {
         val guild = guild(actor) ?: return GuildResult.NotMember
         if (!can(actor.uniqueId, GuildPermission.EDIT_GUILD)) return GuildResult.NoPermission
         val tag = rawTag.trim().uppercase(Locale.ROOT)
-        if (!tag.matches(Regex("[A-Z]{3,4}"))) return GuildResult.InvalidTag
+        if (!settings.validTag(tag)) return GuildResult.InvalidTag
         if (guilds.values.any { it.id != guild.id && it.tag.equals(tag, true) }) return GuildResult.TagTaken
         return updateResult(guild.id) { candidate ->
             candidate.tag = tag
@@ -330,30 +329,32 @@ object GuildModule : ErdaviaModule {
         }
     }
 
-    private fun save(guild: GuildSnapshot) {
-        while (guild.logs.size > settings.maximumLogs) guild.logs.removeAt(0)
-        storage.save(guild)
+    private fun update(guildId: UUID, mutation: (GuildSnapshot) -> Unit): Boolean = try {
+        commit(guildId, mutation)
+        true
+    } catch (error: Exception) {
+        warning(LanguageModule.defaultText("logs.guild-save-failed", "guild" to guildId, "error" to error.message))
+        false
     }
 
+    /** A caller coordinating the player inventory must receive the original storage failure. */
     @Synchronized
-    internal fun update(guildId: UUID, mutation: (GuildSnapshot) -> Unit): Boolean {
-        val current = guilds[guildId] ?: return false
+    internal fun commit(guildId: UUID, mutation: (GuildSnapshot) -> Unit) {
+        val current = checkNotNull(guilds[guildId]) { "Guild '$guildId' no longer exists." }
         val candidate = current.deepCopy()
-        return runCatching {
-            mutation(candidate)
-            while (candidate.logs.size > settings.maximumLogs) candidate.logs.removeAt(0)
-            GuildDataValidator.validate(candidate, settings, validateBanner = candidate.banner != current.banner)
-            storage.save(candidate)
-            current.members.keys.forEach { playerId -> playerGuilds.remove(playerId, guildId) }
-            candidate.members.keys.forEach { playerId -> playerGuilds[playerId] = guildId }
-            guilds[guildId] = candidate
-        }.fold(
-            onSuccess = { true },
-            onFailure = { error ->
-                warning(LanguageModule.defaultText("logs.guild-save-failed", "guild" to guildId, "error" to error.message))
-                false
-            },
-        )
+        mutation(candidate)
+        while (candidate.logs.size > settings.maximumLogs) candidate.logs.removeAt(0)
+        GuildDataValidator.validate(candidate, settings, validateBanner = candidate.banner != current.banner)
+        storage.save(candidate)
+        guilds[guildId] = candidate
+        if (current.members.keys != candidate.members.keys) {
+            (current.members.keys - candidate.members.keys).forEach { playerGuilds.remove(it, guildId) }
+            (candidate.members.keys - current.members.keys).forEach { playerGuilds[it] = guildId }
+        }
+        if (current.publicVault != candidate.publicVault || current.officerVault != candidate.officerVault) {
+            // A view error cannot undo a successful transfer. A stale view is checked again on click.
+            runCatching { GuildVaultMenu.refresh(guildId) }.onFailure { warning(it.stackTraceToString()) }
+        }
     }
 
     private fun updateResult(guildId: UUID, mutation: (GuildSnapshot) -> Unit): GuildResult =
@@ -395,7 +396,8 @@ object GuildModule : ErdaviaModule {
         }
     }
 
-    @SubscribeEvent
+    // Level claims vanilla experience at NORMAL and clears the event amount.
+    @SubscribeEvent(priority = EventPriority.LOW)
     fun onExperience(event: PlayerExpChangeEvent) {
         if (active && event.amount > 0 && PlayerModule.getOrNull(event.player) != null) addExperience(event.player, event.amount.toLong())
     }

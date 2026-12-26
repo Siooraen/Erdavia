@@ -398,6 +398,7 @@ object ItemLoreRenderer {
     ): String {
         var rendered = LanguageModule.resolve(viewerId, line)
         repeat(MAX_COMMON_PASSES) {
+            if ('{' !in rendered) return rendered
             val next = replaceCommonPass(rendered, definition, rarity, data, viewerId)
             if (next == rendered) return rendered
             rendered = next

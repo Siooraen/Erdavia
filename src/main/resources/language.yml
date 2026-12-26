@@ -1,11 +1,13 @@
+# Each directory contains the complete set of modules for one locale.
+# IDs are stored in player accounts. /lang also accepts aliases and BCP 47 spelling.
 default-language: zh_CN
 
 languages:
   zh_CN:
-    file: languages/zh_CN.yml
+    directory: languages/zh_CN
     display-name: "简体中文"
-    aliases: []
+    aliases: [zh, cn]
   en_US:
-    file: languages/en_US.yml
+    directory: languages/en_US
     display-name: "English"
-    aliases: []
+    aliases: [en]

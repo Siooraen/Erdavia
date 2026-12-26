@@ -16,6 +16,7 @@ import com.erdavia.module.tab.TabModule
 import com.erdavia.module.trademarket.TradeMarketModule
 import com.erdavia.module.vault.VaultModule
 import taboolib.common.platform.function.info
+import taboolib.common.platform.function.warning
 
 object ModuleManager {
 
@@ -37,18 +38,43 @@ object ModuleManager {
         MotdModule,
     )
 
+    private val enabled = mutableListOf<ErdaviaModule>()
+
     fun enableAll() {
-        modules.forEach { module ->
-            module.enable()
-            info(LanguageModule.defaultText("core.module-enabled", "module" to module.id))
+        check(enabled.isEmpty()) { "Erdavia is already enabled." }
+        for (module in modules) {
+            try {
+                module.enable()
+                enabled += module
+                info(LanguageModule.defaultText("core.module-enabled", "module" to module.id))
+            } catch (failure: Throwable) {
+                disableAll()
+                throw IllegalStateException("Failed to enable module '${module.id}': ${failure.message}", failure)
+            }
         }
     }
 
-    fun reloadAll() {
-        modules.forEach(ErdaviaModule::reload)
+    /** Stop at the first failed dependency and report it to the caller. */
+    fun reloadAll(): String? {
+        for (module in enabled) {
+            try {
+                module.reload()
+            } catch (ex: Exception) {
+                warning("Failed to reload module '${module.id}': ${ex.stackTraceToString()}")
+                return module.id
+            }
+        }
+        return null
     }
 
     fun disableAll() {
-        modules.asReversed().forEach(ErdaviaModule::disable)
+        while (enabled.isNotEmpty()) {
+            val module = enabled.removeLast()
+            try {
+                module.disable()
+            } catch (failure: Throwable) {
+                warning("Failed to disable module '${module.id}': ${failure.stackTraceToString()}")
+            }
+        }
     }
 }

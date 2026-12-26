@@ -1,5 +1,6 @@
 package com.erdavia.module.item.packet
 
+import com.erdavia.module.item.ItemComponentCodec
 import com.erdavia.module.item.ItemViewRenderer
 import com.mojang.datafixers.util.Pair
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
@@ -44,7 +45,7 @@ internal object ItemPacketProjector {
     }
 
     private fun projectContent(player: Player, packet: ClientboundContainerSetContentPacket): Any {
-        val items = renderList(player, packet.items())
+        val items = mapChanged(packet.items()) { render(player, it) }
         val carried = render(player, packet.carriedItem())
         if (items === packet.items() && carried === packet.carriedItem()) return packet
         return ClientboundContainerSetContentPacket(packet.containerId(), packet.stateId(), items, carried)
@@ -56,13 +57,11 @@ internal object ItemPacketProjector {
     }
 
     private fun projectEquipment(player: Player, packet: ClientboundSetEquipmentPacket): Any {
-        var changed = false
-        val slots = packet.slots.map { pair ->
+        val slots = mapChanged(packet.slots) { pair ->
             val rendered = render(player, pair.second)
-            if (rendered !== pair.second) changed = true
-            Pair.of<EquipmentSlot, NmsItemStack>(pair.first, rendered)
+            if (rendered === pair.second) pair else Pair.of<EquipmentSlot, NmsItemStack>(pair.first, rendered)
         }
-        return if (changed) ClientboundSetEquipmentPacket(packet.entity, slots) else packet
+        return if (slots === packet.slots) packet else ClientboundSetEquipmentPacket(packet.entity, slots)
     }
 
     private fun projectOffers(player: Player, packet: ClientboundMerchantOffersPacket): Any {
@@ -121,18 +120,23 @@ internal object ItemPacketProjector {
         )
     }
 
-    private fun renderList(player: Player, source: List<NmsItemStack>): List<NmsItemStack> {
-        var changed = false
-        val rendered = source.map { item ->
-            render(player, item).also { if (it !== item) changed = true }
+    /** Keep the packet's list unless a slot actually changes. The original packet may have other viewers. */
+    private inline fun <T> mapChanged(source: List<T>, project: (T) -> T): List<T> {
+        var result: MutableList<T>? = null
+        source.forEachIndexed { index, original ->
+            val rendered = project(original)
+            if (rendered !== original) {
+                val copy = result ?: source.toMutableList().also { result = it }
+                copy[index] = rendered
+            }
         }
-        return if (changed) rendered else source
+        return result ?: source
     }
 
     private fun render(player: Player, source: NmsItemStack): NmsItemStack {
         if (source.isEmpty) return source
-        val bukkit = CraftItemStack.asBukkitCopy(source)
-        val rendered = ItemViewRenderer.render(bukkit, player)
-        return if (rendered === bukkit) source else CraftItemStack.asNMSCopy(rendered)
+        val data = ItemComponentCodec.read(source) ?: return source
+        val rendered = ItemViewRenderer.project(data, player) { CraftItemStack.asBukkitCopy(source) } ?: return source
+        return CraftItemStack.asNMSCopy(rendered)
     }
 }

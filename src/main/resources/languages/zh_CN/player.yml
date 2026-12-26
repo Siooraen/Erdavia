@@ -1,0 +1,70 @@
+player:
+  trash:
+    title: "&8存档垃圾桶"
+    previous: "&e上一页"
+    next: "&e下一页"
+    back: "&c返回"
+    entry-name: "&6存档垃圾桶"
+    entry-lore: "&7点击查看回收中的存档"
+    profile-name: "&f{name}"
+    profile-lore: "&7剩余：&e{seconds}s\n&a左键恢复\n&7到期后自动删除"
+    restored: "&a存档已恢复。"
+  profile:
+    trash-full: "&c垃圾桶已满，请先恢复存档或等待条目到期。"
+    expired: "&c该存档的保留时间已结束。"
+    inventory-busy: "&c请先放下鼠标上的物品，再切换存档。"
+    title: "&6玩家属性"
+    no-active-profile: "&c该玩家尚未进入存档。"
+    ui:
+      title: "&8选择存档"
+      class-title: "&8选择职业"
+      profile-name: "&f{name}"
+      profile-lore: |-
+        &7存档 ID：&f{id}
+        &7职业：&f{class}
+        &7等级：&f{level}
+        &e左键选择此存档
+        &b右键重命名
+        &cShift + 右键删除
+      create-name: "&a新建存档"
+      create-lore: "&7选择职业并创建一个新的存档。"
+      info-name: "&e存档管理"
+      info-lore: |-
+        &7存档数量：&f{count}/{maximum}
+        &c必须选择或新建存档后才能开始游玩。
+      class-name: "&e{class}"
+      class-lore: |-
+        &7创建一个职业为 {class} 的新存档。
+        &e点击确认选择。
+      back-name: "&c返回"
+      back-lore: "&7返回存档选择界面。"
+      selected: "&a已选择存档 {name}。"
+      delete-title: "&8移入垃圾桶"
+      delete-confirm-name: "&a确认移入垃圾桶"
+      delete-confirm-lore: "&7保留期内可恢复，过期后自动彻底删除。"
+      delete-cancel-name: "&c取消"
+      delete-cancel-lore: "&7返回存档管理界面。"
+      rename-prompt: "&e请在聊天中输入存档 {id} 的新名称。"
+      input-cancel-hint: "&7输入 {word} 可取消操作。"
+      input-cancelled: "&e已取消存档重命名。"
+    selection-required: "&c请先在存档界面选择或新建一个存档。"
+    class: "&7职业：&f{class}"
+    switched: "&a已切换到存档 {id}（{name}）。"
+    created: "&a已创建 {class} 职业的存档 {name}，请在列表中选择进入。"
+    renamed: "&a已将存档 {id} 重命名为 {name}。"
+    deleted: "&a已将存档 {id} 移入垃圾桶。"
+    invalid-id: "&c存档 ID 必须是系统生成的 UUID。"
+    invalid-name: "&c存档名称无效或过长。"
+    missing: "&c找不到该存档。"
+    limit: "&c已达到存档数量上限。"
+    active-delete: "&c请先切换存档，再删除当前存档。"
+    already-active: "&e该存档已经处于活动状态。"
+    storage-failure: "&c存档操作保存失败。"
+    level: "&7等级：&f{level}"
+    skill: "&7{skill}：&f{points}"
+    invalid-class: "&c未知职业。"
+    invalid-skill: "&c未知技能点类型。"
+    invalid-points: "&c技能点必须是非负整数。"
+    class-updated: "&a已将 {player} 的职业更新为 {class}。"
+    skill-updated: "&a已将 {player} 的 {skill} 更新为 {points}。"
+  data-unavailable: "&c无法安全读取你的存档，请联系管理员。"

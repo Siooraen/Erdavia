@@ -8,59 +8,71 @@ import org.bukkit.inventory.ItemStack
 
 /** Resolves the existing domain model, then projects a localized client-only copy. */
 object ItemViewRenderer {
-    fun render(source: ItemStack, viewer: Player? = null): ItemStack {
-        val data = BukkitItemCodec.read(source) ?: return source
-        val definition = definition(data) ?: return source
-        val rarity = ItemModule.rarity(definition.rarity) ?: return source
-        return when (definition) {
-            is EquipmentItemDefinition -> renderEquipment(source, definition, rarity, data, viewer)
-            is MaterialItemDefinition -> renderMaterial(source, definition, rarity, data, viewer)
+    private data class View(
+        val data: ManagedItemData,
+        val definition: ItemDefinition,
+        val rarity: ItemRarity,
+    )
+
+    private fun resolve(source: ItemStack): View? = BukkitItemCodec.read(source)?.let(::resolve)
+
+    private fun resolve(data: ManagedItemData): View? {
+        val definition = if (data.crafted != null) CraftModule.definition(data) else ItemModule.definition(data.itemId)
+        if (definition == null) return null
+        return View(data, definition, ItemModule.rarity(definition.rarity) ?: return null)
+    }
+
+    /** Market filters and guild logs need the localized name, not every page of wrapped Lore. */
+    fun displayName(source: ItemStack, viewer: Player): String =
+        resolve(source)?.let { displayName(it, viewer) } ?: source.itemMeta?.displayName.orEmpty()
+
+    private fun displayName(view: View, viewer: Player?): String? {
+        val (data, definition, rarity) = view
+        val name = when (definition) {
+            is EquipmentItemDefinition -> {
+                val template = if (definition.requiresIdentification && !data.identified) {
+                    definition.unidentifiedDisplay?.name ?: return null
+                } else definition.identifiedDisplay.name
+                ItemLoreRenderer.renderEquipmentName(template, definition, rarity, data, viewer?.uniqueId)
+            }
+            is MaterialItemDefinition -> {
+                val template = ItemModule.settings.display.materialTemplates[definition.displayTemplate] ?: return null
+                ItemLoreRenderer.renderMaterialName(template.name, definition, rarity, data, viewer?.uniqueId)
+            }
         }
+        return ItemVisuals.text(name)
+    }
+
+    fun render(source: ItemStack, viewer: Player? = null): ItemStack {
+        val view = resolve(source) ?: return source
+        return render(view, viewer, source::clone) ?: source
+    }
+
+    /** The copy factory runs only for a recognized item whose localized view can be built. */
+    internal fun project(data: ManagedItemData, viewer: Player, copy: () -> ItemStack): ItemStack? =
+        resolve(data)?.let { render(it, viewer, copy) }
+
+    private fun render(view: View, viewer: Player?, copy: () -> ItemStack): ItemStack? {
+        val name = displayName(view, viewer) ?: return null
+        val (data, definition, rarity) = view
+        val unidentified = (definition as? EquipmentItemDefinition)
+            ?.takeIf { it.requiresIdentification && !data.identified }?.unidentifiedDisplay
+        val clone = copy()
+        unidentified?.material?.let(Material::matchMaterial)?.let { clone.type = it }
+        val meta = clone.itemMeta ?: return null
+        if (unidentified != null) meta.setModelData(unidentified.customModelData)
+        meta.setDisplayName(name)
+        val pages = pages(definition, rarity, data, viewer)
+        val page = ItemPageState.current(viewer, data, pages.size)
+        ItemVisuals.apply(meta, rarity.id, pages[page], page, pages.size, viewer?.uniqueId)
+        clone.itemMeta = meta
+        return clone
     }
 
     fun pageCount(source: ItemStack, viewer: Player? = null): Int {
-        val data = BukkitItemCodec.read(source) ?: return 0
-        val definition = definition(data) ?: return 0
-        val rarity = ItemModule.rarity(definition.rarity) ?: return 0
+        val (data, definition, rarity) = resolve(source) ?: return 0
         return pages(definition, rarity, data, viewer).size
     }
-
-    internal fun renderEquipment(
-        source: ItemStack, definition: EquipmentItemDefinition, rarity: ItemRarity,
-        data: ManagedItemData, viewer: Player? = null,
-    ): ItemStack {
-        val identified = data.identified || !definition.requiresIdentification
-        val unidentified = if (identified) null else definition.unidentifiedDisplay ?: return source
-        val clone = source.clone()
-        unidentified?.material?.let(Material::matchMaterial)?.let { clone.type = it }
-        val meta = clone.itemMeta ?: return source
-        if (unidentified != null) meta.setModelData(unidentified.customModelData)
-        val name = unidentified?.name ?: definition.identifiedDisplay.name
-        meta.setDisplayName(ItemVisuals.text(ItemLoreRenderer.renderEquipmentName(name, definition, rarity, data, viewer?.uniqueId)))
-        val pages = pages(definition, rarity, data, viewer)
-        val page = ItemPageState.current(viewer, data, pages.size)
-        ItemVisuals.apply(meta, rarity.id, pages[page], page, pages.size, viewer?.uniqueId)
-        clone.itemMeta = meta
-        return clone
-    }
-
-    private fun renderMaterial(
-        source: ItemStack, definition: MaterialItemDefinition, rarity: ItemRarity,
-        data: ManagedItemData, viewer: Player?,
-    ): ItemStack {
-        val clone = source.clone()
-        val meta = clone.itemMeta ?: return source
-        val presentation = ItemModule.settings.display.materialTemplates[definition.displayTemplate] ?: return source
-        meta.setDisplayName(ItemVisuals.text(ItemLoreRenderer.renderMaterialName(presentation.name, definition, rarity, data, viewer?.uniqueId)))
-        val pages = pages(definition, rarity, data, viewer)
-        val page = ItemPageState.current(viewer, data, pages.size)
-        ItemVisuals.apply(meta, rarity.id, pages[page], page, pages.size, viewer?.uniqueId)
-        clone.itemMeta = meta
-        return clone
-    }
-
-    private fun definition(data: ManagedItemData): ItemDefinition? =
-        if (data.crafted != null) CraftModule.definition(data) else ItemModule.definition(data.itemId)
 
     private fun pages(definition: ItemDefinition, rarity: ItemRarity, data: ManagedItemData, viewer: Player?): List<List<String>> {
         val display = ItemModule.settings.display

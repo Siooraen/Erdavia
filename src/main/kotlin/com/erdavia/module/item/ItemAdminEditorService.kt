@@ -4,17 +4,14 @@ import com.erdavia.module.item.type.EquipmentCategory
 import com.erdavia.module.item.type.EquipmentKind
 import com.erdavia.module.item.type.ItemCategory
 import com.erdavia.module.language.LanguageModule
+import com.erdavia.util.YamlFiles
 import org.bukkit.Material
 import org.bukkit.configuration.file.YamlConfiguration
-import taboolib.common.platform.function.getDataFolder
-import java.io.File
 import java.util.Locale
 
 /**
  * Schema-aware administrative editor for one concrete item definition.
- * UI code never mutates YAML directly; every edit passes through this service,
- * which keeps item and language files consistent and rolls disk state back if
- * the edited definition cannot be parsed.
+ * ItemEdit validates the candidate definition and its translations before writing them.
  */
 object ItemAdminEditorService {
 
@@ -27,10 +24,10 @@ object ItemAdminEditorService {
     ): ItemAdminItemSnapshot {
         require(languageId in languages()) { "Unsupported language '$languageId'." }
         val id = normalizeItemId(itemId)
-        val yaml = YamlConfiguration.loadConfiguration(ItemAdminService.file(reference))
+        val yaml = YamlFiles.read(ItemAdminService.file(reference))
         val itemPath = itemPath(id)
         require(yaml.getConfigurationSection(itemPath) != null) { "Item '$id' is missing from the file." }
-        val language = LanguageFiles.load(languageId)
+        val language = ItemMessages(languageId)
         val category = reference.category
         val descriptionPath = "$itemPath.description"
         val rawDescription = descriptionLines(yaml, itemPath)
@@ -131,6 +128,7 @@ object ItemAdminEditorService {
             val existing = languages.keys.associateWith { language ->
                 descriptionLines(yaml, itemPath).map { resolve(it, languages.getValue(language)) }
             }.toMutableMap()
+            require(languageId in languages) { "Unknown language '$languageId'." }
             existing[languageId] = lines.take(32).map { it.take(240) }
             val lineCount = existing.values.maxOfOrNull(List<String>::size) ?: 0
             languages.forEach { (language, config) ->
@@ -170,11 +168,11 @@ object ItemAdminEditorService {
             val currentPages = displayPages(yaml, itemPath, target)
             require(pageIndex < currentPages.size) { "Page $pageIndex does not exist." }
             val allPages = languages.keys.associateWith { language ->
-                localizedDisplayPages(language, itemId, target, currentPages)
+                localizedDisplayPages(languages.getValue(language), currentPages)
                     .toMutableList()
             }.toMutableMap()
             val normalized = lines.take(32).map { it.take(240) }
-            allPages[languageId]!![pageIndex] = normalized
+            allPages.getValue(languageId)[pageIndex] = normalized
             writeLocalizedPages(yaml, itemPath, itemId, target, allPages, languages)
         }
     }
@@ -185,7 +183,7 @@ object ItemAdminEditorService {
             ensureLocalizedTarget(target.toTextTarget())
             val pages = displayPages(yaml, itemPath, target)
             val languagePages = languages.keys.associateWith { language ->
-                localizedDisplayPages(language, itemId, target, pages).toMutableList()
+                localizedDisplayPages(languages.getValue(language), pages).toMutableList()
             }
             languagePages.values.forEach { it.add(emptyList()) }
             writeLocalizedPages(yaml, itemPath, itemId, target, languagePages, languages)
@@ -200,7 +198,7 @@ object ItemAdminEditorService {
             require(pages.size > 1) { "At least one display page must remain." }
             require(pageIndex in pages.indices) { "Page $pageIndex does not exist." }
             val languagePages = languages.keys.associateWith { language ->
-                localizedDisplayPages(language, itemId, target, pages).filterIndexed { index, _ -> index != pageIndex }
+                localizedDisplayPages(languages.getValue(language), pages).filterIndexed { index, _ -> index != pageIndex }
             }
             writeLocalizedPages(yaml, itemPath, itemId, target, languagePages, languages)
         }
@@ -507,38 +505,13 @@ object ItemAdminEditorService {
         edit: Mutation.() -> Unit,
     ) {
         val id = normalizeItemId(itemId)
-        val file = ItemAdminService.file(reference)
-        val originalItem = file.readText(Charsets.UTF_8)
-        val yaml = YamlConfiguration.loadConfiguration(file)
+        val transaction = ItemEdit(reference, id)
         val itemPath = itemPath(id)
-        require(yaml.getConfigurationSection(itemPath) != null) { "Item '$id' is missing from the file." }
-        val languageFiles = LanguageFiles.loadAll()
-        val originalLanguageText = languageFiles.keys.associateWith { LanguageFiles.file(it).readText(Charsets.UTF_8) }
-        val beforeItem = yaml.saveToString()
-        val beforeLanguages = languageFiles.mapValues { it.value.saveToString() }
-        val mutation = Mutation(reference.category, id, itemPath, yaml, languageFiles)
+        require(transaction.yaml.isConfigurationSection(itemPath)) { "Item '$id' is missing from the file." }
+        val mutation = Mutation(reference.category, id, itemPath, transaction.yaml, transaction.languages)
         mutation.edit()
         mutation.cleanupUnusedLocalizedNodes()
-        val itemDirty = beforeItem != yaml.saveToString()
-        val dirtyLanguages = languageFiles.filter { (language, config) ->
-            beforeLanguages.getValue(language) != config.saveToString()
-        }
-        if (!itemDirty && dirtyLanguages.isEmpty()) return
-        try {
-            if (itemDirty) yaml.save(file)
-            dirtyLanguages.forEach { (language, config) -> config.save(LanguageFiles.file(language)) }
-            if (dirtyLanguages.isNotEmpty()) LanguageModule.reload()
-            if (itemDirty) ItemModule.refreshDefinition(reference.category, file, id)
-            ItemModule.refreshViews()
-        } catch (error: Throwable) {
-            file.writeText(originalItem, Charsets.UTF_8)
-            originalLanguageText.forEach { (language, text) ->
-                LanguageFiles.file(language).writeText(text, Charsets.UTF_8)
-            }
-            runCatching { LanguageModule.reload() }
-            runCatching { ItemModule.refreshDefinitions() }
-            throw error
-        }
+        transaction.commit()
     }
 
     private class Mutation(
@@ -546,7 +519,7 @@ object ItemAdminEditorService {
         val itemId: String,
         val itemPath: String,
         val yaml: YamlConfiguration,
-        val languages: Map<String, YamlConfiguration>,
+        val languages: Map<String, ItemMessages>,
     ) {
 
         fun requireEditableTextTarget(target: ItemAdminTextTarget) {
@@ -637,18 +610,12 @@ object ItemAdminEditorService {
             languages.values.forEach { it.set(base, null) }
         }
 
-        fun defaultTemplate(target: ItemAdminDisplayTarget): String {
-            return when (target) {
-                ItemAdminDisplayTarget.IDENTIFIED -> ItemModule.settings.adminBrowser.defaultIdentifiedTemplate
-                ItemAdminDisplayTarget.UNIDENTIFIED -> ItemModule.settings.adminBrowser.defaultUnidentifiedTemplate
-            }
-        }
     }
 
     private fun displaySnapshot(
         yaml: YamlConfiguration,
         itemId: String,
-        language: YamlConfiguration,
+        language: ItemMessages,
         target: ItemAdminDisplayTarget,
     ): ItemAdminDisplaySnapshot {
         val path = displayPath(itemPath(itemId), target)
@@ -773,7 +740,7 @@ object ItemAdminEditorService {
         itemId: String,
         target: ItemAdminDisplayTarget,
         pagesByLanguage: Map<String, List<List<String>>>,
-        languageFiles: Map<String, YamlConfiguration>,
+        languageFiles: Map<String, ItemMessages>,
     ) {
         val base = localizedBase(itemId, target.toTextTarget())
         val pageCount = pagesByLanguage.values.maxOfOrNull(List<List<String>>::size) ?: 1
@@ -785,7 +752,7 @@ object ItemAdminEditorService {
             }
         }
         languageFiles.forEach { (language, config) ->
-            config.set(base, null)
+            config.set("$base.pages", null)
             normalized.getValue(language).forEachIndexed { page, lines ->
                 lines.forEachIndexed { line, value -> config.set("$base.pages.$page.$line", value) }
             }
@@ -801,22 +768,9 @@ object ItemAdminEditorService {
     }
 
     private fun localizedDisplayPages(
-        language: String,
-        itemId: String,
-        target: ItemAdminDisplayTarget,
-        fallback: List<List<String>>,
-    ): List<List<String>> {
-        val config = LanguageFiles.load(language)
-        val base = localizedBase(itemId, target.toTextTarget())
-        val section = config.getConfigurationSection("$base.pages")
-        if (section == null) return fallback.map { page -> page.map { resolve(it, config) } }
-        return fallback.indices.map { pageIndex ->
-            val page = config.getConfigurationSection("$base.pages.$pageIndex")
-            page?.getKeys(false)?.sortedBy { it.toIntOrNull() ?: Int.MAX_VALUE }
-                ?.map { line -> page.getString(line).orEmpty() }
-                ?: fallback[pageIndex].map { resolve(it, config) }
-        }
-    }
+        language: ItemMessages,
+        pages: List<List<String>>,
+    ): List<List<String>> = pages.map { page -> page.map(language::resolve) }
 
     private fun displayPath(itemPath: String, target: ItemAdminDisplayTarget): String {
         return "$itemPath.identification.${target.name.lowercase(Locale.ROOT)}"
@@ -860,18 +814,5 @@ object ItemAdminEditorService {
         return yaml.getInt(path).takeIf { it > 0 }
     }
 
-    private fun resolve(value: String, language: YamlConfiguration): String {
-        if (!value.startsWith("@lang:")) return value
-        val key = value.removePrefix("@lang:")
-        return language.getString(key) ?: error("Language '${language.name}' is missing '$key'.")
-    }
-
-    private object LanguageFiles {
-
-        fun file(languageId: String): File = File(getDataFolder(), "languages/$languageId.yml").canonicalFile
-
-        fun load(languageId: String): YamlConfiguration = YamlConfiguration.loadConfiguration(file(languageId))
-
-        fun loadAll(): Map<String, YamlConfiguration> = languages().associateWith(::load)
-    }
+    private fun resolve(value: String, language: ItemMessages): String = language.resolve(value)
 }

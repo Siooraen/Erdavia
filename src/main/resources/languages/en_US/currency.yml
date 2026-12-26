@@ -1,0 +1,14 @@
+currency:
+  name: "Coins"
+  symbol: "¤"
+  command:
+    disabled: "&cThe currency module is disabled."
+    balance: "&7Current balance: &e{balance}"
+    invalid-amount: "&cAmount must be a valid non-negative integer."
+    updated: "&aUpdated {player}'s balance to {balance}."
+    maximum: "&cThe resulting balance would exceed the configured maximum."
+    insufficient: "&cInsufficient funds."
+    paid: "&aPaid {amount} to {player}."
+    received: "&aYou received {amount} from {player}."
+    same-account: "&cYou cannot pay yourself."
+    failed: "&cThe transfer failed. Please try again."

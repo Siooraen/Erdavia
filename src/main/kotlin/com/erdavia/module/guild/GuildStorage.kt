@@ -1,17 +1,19 @@
 package com.erdavia.module.guild
 
 import com.erdavia.module.vault.VaultSnapshot
+import com.erdavia.util.YamlFiles
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 class GuildStorage(private val directory: File) {
-    init { check(directory.exists() || directory.mkdirs()) { "Unable to create guild data directory." } }
+    init {
+        check(directory.isDirectory || directory.mkdirs()) { "Unable to create guild directory '$directory'." }
+    }
 
-    fun loadAll(): List<GuildSnapshot> = directory.listFiles().orEmpty()
+    fun loadAll(): List<GuildSnapshot> = checkNotNull(directory.listFiles()) {
+        "Cannot list guild files in '$directory'."
+    }
         .filter { it.isFile && it.extension == "yml" }
         .sortedBy(File::getName)
         .map { file ->
@@ -22,7 +24,6 @@ class GuildStorage(private val directory: File) {
 
     fun save(guild: GuildSnapshot) {
         val target = File(directory, "${guild.id}.yml")
-        val temporary = Files.createTempFile(directory.toPath(), ".guild-", ".tmp").toFile()
         val yaml = YamlConfiguration()
         yaml.set("schema-version", 1)
         yaml.set("id", guild.id.toString())
@@ -62,15 +63,7 @@ class GuildStorage(private val directory: File) {
             yaml.set("$path.target-name", log.targetName)
             yaml.set("$path.detail", log.detail)
         }
-        try {
-            yaml.save(temporary)
-            try {
-                Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-        }
-        finally { temporary.delete() }
+        YamlFiles.write(target, yaml)
     }
 
     fun delete(id: UUID) {
@@ -79,48 +72,75 @@ class GuildStorage(private val directory: File) {
     }
 
     private fun load(file: File): GuildSnapshot {
-        val yaml = YamlConfiguration.loadConfiguration(file)
-        require(yaml.getInt("schema-version") == 1) { "Unsupported guild schema in ${file.name}." }
-        val id = UUID.fromString(yaml.getString("id") ?: file.nameWithoutExtension)
+        val yaml = YamlFiles.read(file)
+        require(YamlFiles.requiredInt(yaml, "schema-version") == 1) { "Unsupported guild schema in ${file.name}." }
+        val id = UUID.fromString(YamlFiles.requiredString(yaml, "id"))
         require(file.nameWithoutExtension == id.toString()) { "Guild file name does not match its id." }
         val members = linkedMapOf<UUID, GuildMember>()
-        yaml.getConfigurationSection("members")?.getKeys(false).orEmpty().forEach { raw ->
-            val player = UUID.fromString(raw)
-            members[player] = GuildMember(player, yaml.getString("members.$raw.name") ?: player.toString(),
-                GuildRank.fromLevel(yaml.getInt("members.$raw.rank")), yaml.getInt("members.$raw.experience-share"))
+        for (raw in keys(yaml, "members")) {
+            val playerId = UUID.fromString(raw)
+            val path = "members.$raw"
+            val member = GuildMember(
+                playerId = playerId,
+                lastKnownName = YamlFiles.requiredString(yaml, "$path.name"),
+                rank = GuildRank.fromLevel(YamlFiles.requiredInt(yaml, "$path.rank")),
+                experienceShare = YamlFiles.requiredInt(yaml, "$path.experience-share"),
+            )
+            require(members.put(playerId, member) == null) { "Duplicate member '$playerId'." }
         }
-        val invitations = mutableListOf<GuildInvitation>()
-        yaml.getConfigurationSection("invitations")?.getKeys(false).orEmpty().forEach { raw ->
-            invitations += GuildInvitation(UUID.fromString(requiredString(yaml, "invitations.$raw.player")),
-                UUID.fromString(requiredString(yaml, "invitations.$raw.invited-by")), yaml.getLong("invitations.$raw.created-at"),
-                yaml.getBoolean("invitations.$raw.approved"))
-        }
-        val logs = mutableListOf<GuildLogEntry>()
-        yaml.getConfigurationSection("logs")?.getKeys(false).orEmpty().forEach { raw ->
-            logs += GuildLogEntry(
-                yaml.getLong("logs.$raw.created-at"), UUID.fromString(requiredString(yaml, "logs.$raw.actor")),
-                yaml.getString("logs.$raw.actor-name") ?: "",
-                GuildLogType.valueOf(yaml.getString("logs.$raw.type") ?: error("Missing guild log type.")),
-                GuildVaultKind.valueOf(yaml.getString("logs.$raw.vault") ?: error("Missing guild vault kind.")),
-                yaml.getInt("logs.$raw.slot").takeIf { yaml.isInt("logs.$raw.slot") },
-                yaml.getString("logs.$raw.item").orEmpty(), yaml.getInt("logs.$raw.amount"),
-                yaml.getString("logs.$raw.target")?.let(UUID::fromString), yaml.getString("logs.$raw.target-name").orEmpty(),
-                yaml.getString("logs.$raw.detail").orEmpty(),
+        val invitations = keys(yaml, "invitations").mapTo(mutableListOf()) { index ->
+            val path = "invitations.$index"
+            GuildInvitation(
+                playerId = UUID.fromString(YamlFiles.requiredString(yaml, "$path.player")),
+                invitedBy = UUID.fromString(YamlFiles.requiredString(yaml, "$path.invited-by")),
+                createdAt = YamlFiles.requiredLong(yaml, "$path.created-at"),
+                approved = YamlFiles.requiredBoolean(yaml, "$path.approved"),
             )
         }
-        return GuildSnapshot(id, requiredString(yaml, "name"), requiredString(yaml, "tag"),
-            yaml.getInt("level", 1), yaml.getLong("experience"), UUID.fromString(requiredString(yaml, "owner")), members, invitations,
-            yaml.getString("banner").orEmpty(), yaml.getBoolean("approval-required"), readVault(yaml, "vault.public"), readVault(yaml, "vault.officer"), logs = logs)
+        return GuildSnapshot(
+            id = id,
+            fullName = YamlFiles.requiredString(yaml, "name"),
+            tag = YamlFiles.requiredString(yaml, "tag"),
+            level = YamlFiles.requiredInt(yaml, "level"),
+            experience = YamlFiles.requiredLong(yaml, "experience"),
+            ownerId = UUID.fromString(YamlFiles.requiredString(yaml, "owner")),
+            members = members,
+            invitations = invitations,
+            banner = YamlFiles.requiredString(yaml, "banner"),
+            approvalRequired = YamlFiles.requiredBoolean(yaml, "approval-required"),
+            publicVault = readVault(yaml, "vault.public"),
+            officerVault = readVault(yaml, "vault.officer"),
+            logs = keys(yaml, "logs").mapTo(mutableListOf()) { readLog(yaml, "logs.$it") },
+        )
     }
+
+    // Empty lists of invitations and logs have no section in the schema 1 writer.
+    private fun keys(yaml: YamlConfiguration, path: String): Set<String> {
+        if (!yaml.contains(path)) return emptySet()
+        return yaml.getConfigurationSection(path)?.getKeys(false) ?: error("'$path' must be a section.")
+    }
+
+    private fun readLog(yaml: YamlConfiguration, path: String) = GuildLogEntry(
+        createdAt = YamlFiles.requiredLong(yaml, "$path.created-at"),
+        actorId = UUID.fromString(YamlFiles.requiredString(yaml, "$path.actor")),
+        actorName = YamlFiles.requiredString(yaml, "$path.actor-name"),
+        type = GuildLogType.valueOf(YamlFiles.requiredString(yaml, "$path.type")),
+        vault = GuildVaultKind.valueOf(YamlFiles.requiredString(yaml, "$path.vault")),
+        slot = if (yaml.contains("$path.slot")) YamlFiles.requiredInt(yaml, "$path.slot") else null,
+        item = YamlFiles.requiredString(yaml, "$path.item"),
+        amount = YamlFiles.requiredInt(yaml, "$path.amount"),
+        targetId = if (yaml.contains("$path.target")) UUID.fromString(YamlFiles.requiredString(yaml, "$path.target")) else null,
+        targetName = YamlFiles.requiredString(yaml, "$path.target-name"),
+        detail = YamlFiles.requiredString(yaml, "$path.detail"),
+    )
 
     private fun writeVault(yaml: YamlConfiguration, path: String, vault: VaultSnapshot) {
         yaml.set("$path.slots", vault.slotCount)
-        yaml.set("$path.pages", vault.pages.map { page -> page.map { it } })
+        yaml.set("$path.pages", vault.pages)
     }
 
     private fun readVault(yaml: YamlConfiguration, path: String): VaultSnapshot {
-        require(yaml.isInt("$path.slots")) { "Missing guild vault capacity '$path.slots'." }
-        val slots = yaml.getInt("$path.slots")
+        val slots = YamlFiles.requiredInt(yaml, "$path.slots")
         val rawPages = yaml.getList("$path.pages") ?: error("Missing guild vault contents '$path.pages'.")
         val pages = rawPages.mapIndexed { index, page ->
             val values = page as? List<*> ?: error("Guild vault page '$path.pages.$index' is not a list.")
@@ -128,7 +148,4 @@ class GuildStorage(private val directory: File) {
         }
         return VaultSnapshot(slots, pages)
     }
-
-    private fun requiredString(yaml: YamlConfiguration, path: String): String =
-        yaml.getString(path)?.takeIf(String::isNotBlank) ?: error("Missing guild data '$path'.")
 }

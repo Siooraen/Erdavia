@@ -1,6 +1,6 @@
 # Friend 模块架构
 
-> 当前版本：`1.5.0`
+> 当前版本：`1.6.0`
 
 Friend 模块把好友关系绑定到账号 UUID，而不是 Player Profile。核心状态由 `FriendPair`、`FriendRequest` 和 `FriendSnapshot` 表示，`FriendPair` 对 UUID 做字典序规范化，因此一条双向关系只能存在一次。
 
@@ -25,3 +25,9 @@ Chat 只依赖 Friend 的 `areVisibleFriends` 和 `formatPrivateName` 稳定查�
 ## NMS Toast
 
 好友上线通知使用 26.1 的 `ClientboundUpdateAdvancementsPacket` 临时 advancement。模块先发送带已完成 impossible criterion 的 advancement 触发原版 Toast，再延迟删除该 advancement，避免污染玩家真实成就。图标、CustomModelData、Frame、标题和是否发送聊天消息均来自 friend.yml。
+
+## 查询和缓存
+
+`FriendGraph` 在内存中为每一对好友分别维护两端的邻接集合，保存时仍然只写一次规范化的 UUID 对。添加、移除和写盘失败后的恢复共享同一套索引逻辑。
+
+`AccountDirectory` 在玩家数据校验和保存时更新账号名、档案摘要与最近到期时间。Tab、按名字解析、命令补全及好友头颅文本只查询摘要。此目录不保留离线背包或仓库，实际交易仍读取权威玩家数据。

@@ -7,7 +7,7 @@ import com.erdavia.util.ConfigurationUtil.requiredLong
 import com.erdavia.util.ConfigurationUtil.requiredSection
 import com.erdavia.util.ConfigurationUtil.requiredString
 import org.bukkit.Material
-import org.bukkit.Sound
+import com.erdavia.util.UiSoundSettings
 import taboolib.module.configuration.Configuration
 import java.util.Locale
 
@@ -15,20 +15,6 @@ data class ProfileUiIconSettings(
     val material: Material,
     val customModelData: Int?,
 )
-
-data class ProfileSoundSettings(val enabled: Boolean, val sound: Sound, val volume: Float, val pitch: Float) {
-    companion object {
-        fun read(config: Configuration, path: String): ProfileSoundSettings {
-            val enabled = config.requiredBoolean("$path.enabled")
-            val sound = runCatching { Sound.valueOf(config.requiredString("$path.sound").uppercase(Locale.ROOT)) }
-                .getOrElse { error("Unknown Profile UI sound at $path.sound") }
-            val volume = config.requiredDouble("$path.volume").toFloat()
-            val pitch = config.requiredDouble("$path.pitch").toFloat()
-            require(volume >= 0f && pitch > 0f) { "Profile UI sound volume must be non-negative and pitch positive: $path" }
-            return ProfileSoundSettings(enabled, sound, volume, pitch)
-        }
-    }
-}
 
 data class ProfileClassIconSettings(
     val slot: Int,
@@ -58,7 +44,7 @@ data class ProfileUiSettings(
     val deleteConfirmIcon: ProfileUiIconSettings,
     val deleteCancelIcon: ProfileUiIconSettings,
     val blindness: ProfileBlindnessSettings?,
-    val sounds: Map<String, ProfileSoundSettings>,
+    val sounds: Map<String, UiSoundSettings>,
 )
 
 data class PlayerSettings(
@@ -200,7 +186,7 @@ data class PlayerSettings(
                 "class-select", "class-back", "delete-confirm", "delete-cancel", "trash-restore",
                 "trash-previous", "trash-next", "trash-back",
             )
-            val sounds = soundKeys.associateWith { key -> ProfileSoundSettings.read(config, "profiles.ui.sounds.$key") }
+            val sounds = soundKeys.associateWith { key -> UiSoundSettings.read(config, "profiles.ui.sounds.$key") }
 
             return ProfileUiSettings(
                 rows = rows,

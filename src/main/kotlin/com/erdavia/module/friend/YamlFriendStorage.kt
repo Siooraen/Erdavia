@@ -1,10 +1,8 @@
 package com.erdavia.module.friend
 
+import com.erdavia.util.YamlFiles
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 class YamlFriendStorage(private val file: File) : FriendStorage {
@@ -12,8 +10,8 @@ class YamlFriendStorage(private val file: File) : FriendStorage {
     private val lock = Any()
 
     override fun load(): FriendSnapshot = synchronized(lock) {
-        if (!file.isFile) return@synchronized FriendSnapshot()
-        val yaml = YamlConfiguration().apply { load(file) }
+        if (!file.exists()) return@synchronized FriendSnapshot()
+        val yaml = YamlFiles.read(file)
         require(requiredInt(yaml, "schema-version") == SCHEMA_VERSION) {
             "friend-data.yml schema-version must be $SCHEMA_VERSION."
         }
@@ -41,7 +39,6 @@ class YamlFriendStorage(private val file: File) : FriendStorage {
     }
 
     override fun save(snapshot: FriendSnapshot): Unit = synchronized(lock) {
-        file.parentFile?.let { require(it.isDirectory || it.mkdirs()) }
         val yaml = YamlConfiguration()
         yaml.set("schema-version", SCHEMA_VERSION)
         yaml.createSection("friendships")
@@ -63,17 +60,7 @@ class YamlFriendStorage(private val file: File) : FriendStorage {
         snapshot.acceptedNotifications.toSortedMap(compareBy(UUID::toString)).forEach { (owner, actors) ->
             yaml.set("accepted-notifications.$owner", actors.map(UUID::toString).sorted())
         }
-        val temporary = File(file.parentFile, ".${file.name}.${UUID.randomUUID()}.tmp")
-        try {
-            yaml.save(temporary)
-            try {
-                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-        } finally {
-            temporary.delete()
-        }
+        YamlFiles.write(file, yaml)
     }
 
     private fun requiredSection(yaml: YamlConfiguration, path: String) =

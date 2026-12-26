@@ -53,8 +53,8 @@ object VaultModule : ErdaviaModule {
                 "Vault configuration would hide existing capacity for $owner ($kind). Previous settings retained."
             }
         }
-        (PlayerModule.accountIds() + PlayerModule.online().map { it.uniqueId }).distinct().forEach { id ->
-            val snapshot = PlayerModule.loadStrict(id)?.snapshot() ?: return@forEach
+        PlayerModule.validateAccounts { snapshot ->
+            val id = snapshot.uniqueId
             checkVault(snapshot.sharedVault, VaultKind.SHARED, id.toString())
             (snapshot.profiles + snapshot.trash.map { it.profile }).forEach {
                 checkVault(it.vault, VaultKind.PRIVATE, "$id/${it.id}")

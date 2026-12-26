@@ -1,3 +1,8 @@
+import org.yaml.snakeyaml.DumperOptions
+import org.yaml.snakeyaml.LoaderOptions
+import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.constructor.SafeConstructor
+import org.yaml.snakeyaml.representer.Representer
 import io.izzel.taboolib.gradle.Basic
 import io.izzel.taboolib.gradle.Bukkit
 import io.izzel.taboolib.gradle.BukkitNMS
@@ -5,6 +10,11 @@ import io.izzel.taboolib.gradle.BukkitUI
 import io.izzel.taboolib.gradle.CommandHelper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath("org.yaml:snakeyaml:2.6") }
+}
 
 plugins {
     java
@@ -31,12 +41,18 @@ taboolib {
 
 repositories {
     mavenCentral()
+    maven("https://libraries.minecraft.net") {
+        content { includeGroup("com.mojang") }
+    }
 }
 
 dependencies {
     compileOnly("ink.ptms.core:v260100:260100")
     compileOnly(kotlin("stdlib"))
-    testImplementation(kotlin("test"))
+    // Runtime libraries are provided by Paper 26.1.2 and must not be shaded.
+    compileOnly("org.yaml:snakeyaml:2.6")
+    compileOnly("com.mojang:authlib:7.0.63") { isTransitive = false }
+    compileOnly("com.google.guava:guava:33.5.0-jre") { isTransitive = false }
 }
 
 java {
@@ -55,133 +71,121 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 }
 
 tasks.jar {
+    manifest.attributes("Implementation-Version" to project.version.toString())
     destinationDirectory.set(layout.projectDirectory.dir("dist"))
+}
+
+val languageRoot = file("src/main/resources/languages")
+val languageFiles = fileTree(languageRoot) { include("**/*.yml", "**/*.yaml") }
+val languageIndex = layout.buildDirectory.file("generated/languages/erdavia-languages.index")
+val languageKeys = layout.buildDirectory.file("generated/languages/translation-keys.txt")
+
+// Use a YAML parser so quoted keys, block strings and duplicate keys are checked as they are on Paper.
+fun readLanguage(file: File): Map<String, String> {
+    val options = LoaderOptions().apply { isAllowDuplicateKeys = false }
+    val dump = DumperOptions()
+    val yaml = Yaml(SafeConstructor(options), Representer(dump), dump, options)
+    val root = try {
+        file.reader(Charsets.UTF_8).use { yaml.load<Any>(it) }
+    } catch (ex: Exception) {
+        throw GradleException("Invalid language file $file: ${ex.message}", ex)
+    }
+    check(root is Map<*, *>) { "Expected a YAML object in $file." }
+    val values = linkedMapOf<String, String>()
+    fun visit(node: Map<*, *>, prefix: String, depth: Int) {
+        check(depth < 32) { "Excessive nesting in $file." }
+        for ((key, value) in node) {
+            check(key is String && key.isNotBlank() || key is Int) { "Invalid key '$key' in $file. Quote boolean keys." }
+            val path = "$prefix$key"
+            when (value) {
+                is Map<*, *> -> visit(value, "$path.", depth + 1)
+                is String -> check(values.put(path, value) == null) { "Duplicate '$path' in $file." }
+                else -> error("$file: '$path' must be a string.")
+            }
+        }
+    }
+    visit(root, "", 0)
+    return values
 }
 
 val validateLanguageYaml by tasks.registering {
     group = "verification"
-    description = "Rejects duplicate mapping keys and tab indentation in bundled language YAML files."
-
-    val languageFiles = fileTree("src/main/resources/languages") { include("*.yml", "*.yaml") }
+    description = "Checks language documents, key ownership and placeholders, and indexes bundled modules."
     inputs.files(languageFiles)
-
+    outputs.files(languageIndex, languageKeys)
     doLast {
-        val keyPattern = Regex("""^( *)([A-Za-z0-9_.-]+)\s*:""")
-        languageFiles.files.sortedBy(File::getName).forEach { file ->
-            val parents = mutableListOf<Pair<Int, String>>()
-            val keysByParent = mutableMapOf<String, MutableSet<String>>()
-            file.readLines(Charsets.UTF_8).forEachIndexed { index, line ->
-                check('\t' !in line.takeWhile(Char::isWhitespace)) {
-                    "${file.invariantSeparatorsPath}:${index + 1} uses a tab for YAML indentation."
+        val files = languageFiles.files.sorted()
+        check(files.isNotEmpty()) { "No language resources found." }
+        val languages = files.groupBy { it.relativeTo(languageRoot).invariantSeparatorsPath.substringBefore('/') }
+        check("zh_CN" in languages && "en_US" in languages) { "Both bundled languages are required." }
+        val catalogs = languages.mapValues { (_, sources) ->
+            val messages = linkedMapOf<String, String>()
+            sources.forEach { file ->
+                readLanguage(file).forEach { (key, text) ->
+                    check(messages.put(key, text) == null) { "Duplicate translation '$key' in $file." }
                 }
-                val match = keyPattern.find(line) ?: return@forEachIndexed
-                val indent = match.groupValues[1].length
-                val key = match.groupValues[2]
-                while (parents.lastOrNull()?.first?.let { it >= indent } == true) {
-                    parents.removeLast()
+            }
+            messages
+        }
+        val reference = catalogs.values.first()
+        val token = Regex("""\{[A-Za-z0-9_.%-]+}""")
+        fun placeholders(value: String) = token.findAll(value).map { it.value }.toSet()
+        catalogs.forEach { (locale, messages) ->
+            check(messages.keys == reference.keys) {
+                "$locale differs from ${catalogs.keys.first()}: missing=${reference.keys - messages.keys}, extra=${messages.keys - reference.keys}"
+            }
+            messages.forEach { (key, value) ->
+                check(placeholders(value) == placeholders(reference.getValue(key))) {
+                    "$locale: inconsistent placeholders for '$key'."
                 }
-                val parent = parents.joinToString(".") { it.second }
-                check(keysByParent.getOrPut(parent, ::linkedSetOf).add(key)) {
-                    "${file.invariantSeparatorsPath}:${index + 1} contains duplicate YAML key '$key' under '$parent'."
-                }
-                parents += indent to key
             }
         }
+        languageIndex.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(files.joinToString("\n") { it.relativeTo(languageRoot).invariantSeparatorsPath })
+        }
+        languageKeys.get().asFile.writeText(reference.keys.sorted().joinToString("\n"))
+        logger.lifecycle("Validated ${catalogs.size} locales, ${reference.size} messages per locale, ${files.size} files.")
     }
 }
 
 val validateLanguageReferences by tasks.registering {
     group = "verification"
-    description = "Checks every static @lang reference in source and configuration against both language files."
-
-    val sourceFiles = fileTree("src") { include("**/*.kt", "**/*.yml", "**/*.yaml") }
-    val languageFiles = fileTree("src/main/resources/languages") { include("*.yml", "*.yaml") }
-    inputs.files(sourceFiles, languageFiles)
-
+    description = "Checks static language references in source and configuration."
+    dependsOn(validateLanguageYaml)
+    val sourceFiles = fileTree("src/main") { include("**/*.kt", "**/*.yml", "**/*.yaml") }
+    inputs.files(sourceFiles)
+    inputs.file(languageKeys)
     doLast {
-        fun leafAndSectionKeys(file: File): Set<String> {
-            val stack = mutableListOf<Pair<Int, String>>()
-            val keys = linkedSetOf<String>()
-            val keyPattern = Regex("""^( *)([A-Za-z0-9_.-]+):(?:\s*(.*))?$""")
-            file.readLines(Charsets.UTF_8).forEach { line ->
-                val match = keyPattern.matchEntire(line) ?: return@forEach
-                val indent = match.groupValues[1].length
-                val key = match.groupValues[2]
-                while (stack.lastOrNull()?.first?.let { it >= indent } == true) stack.removeLast()
-                val path = (stack.map { it.second } + key).joinToString(".")
-                keys += path
-                if (match.groupValues[3].isBlank()) stack += indent to key
-            }
-            return keys
-        }
-
-        fun leafValues(file: File): Map<String, String> {
-            val stack = mutableListOf<Pair<Int, String>>()
-            val values = linkedMapOf<String, String>()
-            val keyPattern = Regex("""^( *)([A-Za-z0-9_.-]+):(?:\s*(.*))?$""")
-            file.readLines(Charsets.UTF_8).forEach { line ->
-                val match = keyPattern.matchEntire(line) ?: return@forEach
-                val indent = match.groupValues[1].length
-                val key = match.groupValues[2]
-                while (stack.lastOrNull()?.first?.let { it >= indent } == true) stack.removeLast()
-                val path = (stack.map { it.second } + key).joinToString(".")
-                val rawValue = match.groupValues[3]
-                if (rawValue.isBlank()) stack += indent to key else values[path] = rawValue
-            }
-            return values
-        }
-
-        val languageKeySets = languageFiles.files.associate { it.name to leafAndSectionKeys(it) }
-        check(languageKeySets.size == 2) {
-            "Expected exactly two bundled language files, found ${languageKeySets.keys.sorted()}."
-        }
-        val languageValues = languageFiles.files.associate { it.name to leafValues(it) }
-        val referenceFile = languageValues.keys.sorted().first()
-        val referenceValues = languageValues.getValue(referenceFile)
-        languageValues.forEach { (fileName, values) ->
-            check(values.keys == referenceValues.keys) {
-                "$fileName language leaves differ from $referenceFile. Missing=" +
-                    "${referenceValues.keys - values.keys}, extra=${values.keys - referenceValues.keys}"
-            }
-            referenceValues.forEach { (key, referenceValue) ->
-                val placeholder = Regex("""\{[A-Za-z0-9_.%-]+}""")
-                val expected = placeholder.findAll(referenceValue).map { it.value }.toSet()
-                val actual = placeholder.findAll(values.getValue(key)).map { it.value }.toSet()
-                check(actual == expected) {
-                    "$fileName key '$key' has placeholders $actual but $referenceFile has $expected."
-                }
-            }
-        }
+        val keys = languageKeys.get().asFile.readLines().toHashSet()
         val references = linkedSetOf<String>()
         sourceFiles.files.forEach { file ->
+            val content = file.readText(Charsets.UTF_8)
             Regex("""@lang:([A-Za-z0-9_.-]+)""")
-                .findAll(file.readText(Charsets.UTF_8))
+                .findAll(content)
                 .mapTo(references) { it.groupValues[1] }
             // LanguageModule.text/localized and module-local helpers such as GuildMenu.line
             // use direct keys rather than @lang: configuration strings. Restrict extraction
             // to those calls so ordinary YAML/configuration paths are not mistaken for keys.
-            Regex("""(?:localized|text|line)\s*\([^\"\r\n]*?\"([A-Za-z0-9_.-]+)\"""")
-                .findAll(file.readText(Charsets.UTF_8))
+            Regex("""(?:localized|text|line|defaultText)\s*\([^\"\r\n]*?\"([A-Za-z0-9_.-]+)\"""")
+                .findAll(content)
                 .map { it.groupValues[1] }
                 .forEach(references::add)
             // Conditional calls can contain a second literal after `else`; Guild uses this
             // pattern for the public/officer vault button, so validate all Guild literals too.
             Regex("""\"(guild\.[A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+)\"""")
-                .findAll(file.readText(Charsets.UTF_8))
+                .findAll(content)
                 .map { it.groupValues[1] }
                 .forEach(references::add)
         }
-        languageKeySets.forEach { (fileName, keys) ->
-            val missing = references.filterNot(keys::contains).sorted()
-            check(missing.isEmpty()) {
-                "$fileName is missing referenced language keys: ${missing.joinToString(", ")}."
-            }
-        }
+        val missing = references.filterNot(keys::contains).sorted()
+        check(missing.isEmpty()) { "Missing language keys: ${missing.joinToString()}" }
     }
 }
 
 tasks.processResources {
-    dependsOn(validateLanguageYaml, validateLanguageReferences)
+    dependsOn(validateLanguageReferences)
+    from(languageIndex) { into("META-INF") }
 }
 
 val validateGuildRuntimeCompatibility by tasks.registering {
@@ -219,22 +223,9 @@ val generatePluginDocs by tasks.registering {
     group = "documentation"
     description = "Generates the Erdavia usage guide from source metadata and YAML configuration."
 
-    val template = layout.projectDirectory.file("doc/使用文档.template.md")
-    val output = layout.projectDirectory.file("doc/使用文档.md")
-    val itemArchitectureTemplate = layout.projectDirectory.file("doc/Item模块架构.template.md")
-    val itemArchitectureOutput = layout.projectDirectory.file("doc/Item模块架构.md")
-    val levelArchitectureTemplate = layout.projectDirectory.file("doc/Level模块架构.template.md")
-    val levelArchitectureOutput = layout.projectDirectory.file("doc/Level模块架构.md")
-    val tradeMarketArchitectureTemplate = layout.projectDirectory.file("doc/TradeMarket模块架构.template.md")
-    val tradeMarketArchitectureOutput = layout.projectDirectory.file("doc/TradeMarket模块架构.md")
-    val vaultArchitectureTemplate = layout.projectDirectory.file("doc/Vault模块架构.template.md")
-    val vaultArchitectureOutput = layout.projectDirectory.file("doc/Vault模块架构.md")
-    val playerArchitectureTemplate = layout.projectDirectory.file("doc/Player模块架构.template.md")
-    val playerArchitectureOutput = layout.projectDirectory.file("doc/Player模块架构.md")
-    val friendArchitectureTemplate = layout.projectDirectory.file("doc/Friend模块架构.template.md")
-    val friendArchitectureOutput = layout.projectDirectory.file("doc/Friend模块架构.md")
-    val guildArchitectureTemplate = layout.projectDirectory.file("doc/Guild模块架构.template.md")
-    val guildArchitectureOutput = layout.projectDirectory.file("doc/Guild模块架构.md")
+    val pluginVersion = project.version.toString()
+    val templates = fileTree("doc") { include("*.template.md") }
+    val documents = templates.files.associateWith { it.resolveSibling(it.name.replace(".template.md", ".md")) }
     val kotlinSources = fileTree("src/main/kotlin") { include("**/*.kt") }
     val itemDefinitionFiles = fileTree("src/main/resources/items") { include("**/*.yml", "**/*.yaml") }
     val configFiles = linkedMapOf(
@@ -246,6 +237,7 @@ val generatePluginDocs by tasks.registering {
         "CHAT_CONFIG" to "chat.yml",
         "BADGE_CONFIG" to "badge.yml",
         "ITEM_CONFIG" to "item.yml",
+        "ITEM_VISUALS_CONFIG" to "item-visuals.yml",
         "CRAFT_CONFIG" to "craft.yml",
         "TRADEMARKET_CONFIG" to "trademarket.yml",
         "VAULT_CONFIG" to "vault.yml",
@@ -253,30 +245,11 @@ val generatePluginDocs by tasks.registering {
         "GUILD_CONFIG" to "guild.yml",
         "TAB_CONFIG" to "tab.yml",
         "LANGUAGE_CONFIG" to "language.yml",
-        "ZH_CN_LANGUAGE_CONFIG" to "languages/zh_CN.yml",
-        "EN_US_LANGUAGE_CONFIG" to "languages/en_US.yml",
     ).mapValues { (_, path) -> layout.projectDirectory.file("src/main/resources/$path") }
 
-    inputs.file(template)
-    inputs.file(itemArchitectureTemplate)
-    inputs.file(levelArchitectureTemplate)
-    inputs.file(tradeMarketArchitectureTemplate)
-    inputs.file(vaultArchitectureTemplate)
-    inputs.file(playerArchitectureTemplate)
-    inputs.file(friendArchitectureTemplate)
-    inputs.file(guildArchitectureTemplate)
-    inputs.files(kotlinSources)
-    inputs.files(configFiles.values)
-    inputs.files(itemDefinitionFiles)
-    inputs.property("pluginVersion", project.version.toString())
-    outputs.file(output)
-    outputs.file(itemArchitectureOutput)
-    outputs.file(levelArchitectureOutput)
-    outputs.file(tradeMarketArchitectureOutput)
-    outputs.file(vaultArchitectureOutput)
-    outputs.file(playerArchitectureOutput)
-    outputs.file(friendArchitectureOutput)
-    outputs.file(guildArchitectureOutput)
+    inputs.files(templates, kotlinSources, configFiles.values, itemDefinitionFiles, languageFiles)
+    inputs.property("pluginVersion", pluginVersion)
+    outputs.files(documents.values)
 
     doLast {
         val headerRegex = Regex("@CommandHeader\\s*\\((.*?)\\)", RegexOption.DOT_MATCHES_ALL)
@@ -310,98 +283,29 @@ val generatePluginDocs by tasks.registering {
             commandRows.values.forEach(::appendLine)
         }.trimEnd()
 
-        var document = template.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-            .replace("@REGISTERED_COMMANDS@", commandTable)
-
-        configFiles.forEach { (token, config) ->
-            document = document.replace("@$token@", config.asFile.readText(Charsets.UTF_8).trimEnd())
-        }
         val itemDefinitions = itemDefinitionFiles.files
             .sortedBy { it.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath }
             .joinToString(System.lineSeparator() + System.lineSeparator()) { definition ->
                 val path = definition.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
-                "### `$path`${System.lineSeparator()}${System.lineSeparator()}```yaml${System.lineSeparator()}" +
+                "#### `$path`${System.lineSeparator()}${System.lineSeparator()}```yaml${System.lineSeparator()}" +
                     definition.readText(Charsets.UTF_8).trimEnd() +
                     "${System.lineSeparator()}```"
             }
-        document = document.replace("@ITEM_DEFINITIONS@", itemDefinitions)
-
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(document)) {
-            "The documentation template contains an unresolved placeholder."
-        }
-        output.asFile.parentFile.mkdirs()
-        output.asFile.writeText(document.trimEnd() + System.lineSeparator(), Charsets.UTF_8)
-
-        val itemArchitecture = itemArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(itemArchitecture)) {
-            "The item architecture template contains an unresolved placeholder."
-        }
-        itemArchitectureOutput.asFile.writeText(
-            itemArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
+        val tokens = configFiles.mapValues { it.value.asFile.readText(Charsets.UTF_8).trimEnd() } + mapOf(
+            "VERSION" to pluginVersion,
+            "REGISTERED_COMMANDS" to commandTable,
+            "ITEM_DEFINITIONS" to itemDefinitions,
+            "LANGUAGE_INDEX" to languageFiles.files.map {
+                it.relativeTo(languageRoot).invariantSeparatorsPath.substringAfter('/')
+            }.distinct().sorted().joinToString("\n") { "- `$it`" },
         )
-
-        val levelArchitecture = levelArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(levelArchitecture)) {
-            "The level architecture template contains an unresolved placeholder."
+        val token = Regex("""@([A-Z_]+)@""")
+        documents.forEach { (template, output) ->
+            val document = token.replace(template.readText(Charsets.UTF_8)) { match ->
+                tokens[match.groupValues[1]] ?: error("Unknown token ${match.value} in $template.")
+            }
+            output.writeText(document.replace("\r\n", "\n").trimEnd() + "\n", Charsets.UTF_8)
         }
-        levelArchitectureOutput.asFile.writeText(
-            levelArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
-
-        val tradeMarketArchitecture = tradeMarketArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(tradeMarketArchitecture)) {
-            "The trade market architecture template contains an unresolved placeholder."
-        }
-        tradeMarketArchitectureOutput.asFile.writeText(
-            tradeMarketArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
-
-        val vaultArchitecture = vaultArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(vaultArchitecture)) {
-            "The vault architecture template contains an unresolved placeholder."
-        }
-        vaultArchitectureOutput.asFile.writeText(
-            vaultArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
-
-        val playerArchitecture = playerArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(playerArchitecture)) {
-            "The player architecture template contains an unresolved placeholder."
-        }
-        playerArchitectureOutput.asFile.writeText(
-            playerArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
-
-        val friendArchitecture = friendArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(friendArchitecture)) {
-            "The friend architecture template contains an unresolved placeholder."
-        }
-        friendArchitectureOutput.asFile.writeText(
-            friendArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
-
-        val guildArchitecture = guildArchitectureTemplate.asFile.readText(Charsets.UTF_8)
-            .replace("@VERSION@", project.version.toString())
-        check(!Regex("""@[A-Z_]+@""").containsMatchIn(guildArchitecture)) {
-            "The guild architecture template contains an unresolved placeholder."
-        }
-        guildArchitectureOutput.asFile.writeText(
-            guildArchitecture.trimEnd() + System.lineSeparator(),
-            Charsets.UTF_8,
-        )
     }
 }
 

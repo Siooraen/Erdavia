@@ -3,7 +3,6 @@ package com.erdavia.module.item
 import com.erdavia.core.module.ErdaviaModule
 import com.erdavia.module.item.type.ItemCategory
 import com.erdavia.module.item.type.ItemTypeRegistry
-import com.erdavia.util.ConfigurationFileLoader
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -15,7 +14,6 @@ import taboolib.module.configuration.Configuration
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 
@@ -34,18 +32,19 @@ object ItemModule : ErdaviaModule {
     lateinit var visualConfig: Configuration
         private set
 
-    private val visualsReference = AtomicReference<ItemVisualSettings>()
-    val visuals: ItemVisualSettings
-        get() = checkNotNull(visualsReference.get()) { "Item visuals are not initialized." }
-    private val settingsReference = AtomicReference<ItemSettings>()
-    private val definitionsReference = AtomicReference<Map<String, ItemDefinition>>(emptyMap())
+    private data class Catalog(
+        val settings: ItemSettings,
+        val visuals: ItemVisualSettings,
+        val definitions: Map<String, ItemDefinition>,
+    )
+
+    @Volatile
+    private lateinit var catalog: Catalog
     private val scheduledViewRefreshes = ConcurrentHashMap.newKeySet<java.util.UUID>()
 
-    val settings: ItemSettings
-        get() = checkNotNull(settingsReference.get()) { "Item module is not initialized." }
-
-    val isActive: Boolean
-        get() = active.get() && settingsReference.get()?.enabled == true
+    val visuals: ItemVisualSettings get() = catalog.visuals
+    val settings: ItemSettings get() = catalog.settings
+    val isActive: Boolean get() = active.get() && settings.enabled
 
     override fun enable() {
         releaseResourceFolder("items", false)
@@ -66,9 +65,9 @@ object ItemModule : ErdaviaModule {
         active.set(false)
     }
 
-    fun definitions(): Collection<ItemDefinition> = definitionsReference.get().values
+    fun definitions(): Collection<ItemDefinition> = catalog.definitions.values
 
-    fun definition(id: String): ItemDefinition? = definitionsReference.get()[id.lowercase(Locale.ROOT)]
+    fun definition(id: String): ItemDefinition? = catalog.definitions[id.lowercase(Locale.ROOT)]
 
     fun rarity(id: String): ItemRarity? = settings.rarities[id.uppercase(Locale.ROOT)]
 
@@ -146,28 +145,13 @@ object ItemModule : ErdaviaModule {
      */
     fun itemsDirectory(): File = File(getDataFolder(), "items").canonicalFile
 
-    /** Reloads only concrete item files after an in-game administrative edit. */
-    fun refreshDefinitions() {
-        definitionsReference.set(ItemDefinitionRepository.load(itemsDirectory(), settings))
-        refreshViews()
-    }
-
-    /** Re-parses one edited item instead of recursively scanning every item file. */
-    fun refreshDefinition(category: ItemCategory, file: File, itemId: String) {
-        val normalizedId = itemId.lowercase(Locale.ROOT)
-        val configuration = ConfigurationFileLoader.load(file)
-        require(configuration.getConfigurationSection("items.$normalizedId") != null) {
-            "Item '$normalizedId' is missing from '${file.name}'."
-        }
-        val definition = ItemTypeRegistry.handler(category).load(
-            configuration,
-            normalizedId,
-            "items.$normalizedId",
-            settings,
-        )
-        definitionsReference.updateAndGet { current ->
-            LinkedHashMap(current).apply { put(normalizedId, definition) }.toMap()
-        }
+    /** Parse in memory first. Publishing the prepared definition cannot fail after disk commit. */
+    internal fun prepareDefinition(category: ItemCategory, id: String, text: String): () -> Unit {
+        val configuration = Configuration.loadFromString(text)
+        require(configuration.getConfigurationSection("items.$id") != null) { "Missing item '$id'." }
+        val definition = ItemTypeRegistry.handler(category).load(configuration, id, "items.$id", settings)
+        val updated = catalog.copy(definitions = catalog.definitions + (id to definition))
+        return { catalog = updated }
     }
 
     fun refreshViews() {
@@ -200,9 +184,7 @@ object ItemModule : ErdaviaModule {
         val loadedVisuals = ItemVisualSettings.from(visualConfig)
         val loadedSettings = ItemSettings.from(config)
         val loadedDefinitions = ItemDefinitionRepository.load(itemsDirectory(), loadedSettings)
-        visualsReference.set(loadedVisuals)
-        settingsReference.set(loadedSettings)
-        definitionsReference.set(loadedDefinitions)
+        catalog = Catalog(loadedSettings, loadedVisuals, loadedDefinitions)
     }
 
     private fun Int?.orZero(): Int = this ?: 0

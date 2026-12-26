@@ -17,31 +17,11 @@ object ConfigurationUtil {
         return value
     }
 
-    fun Configuration.requiredInt(path: String): Int {
-        val value = requiredValue(path)
-        require(value is Number) { "Configuration '$name' path '$path' must be an integer." }
-        val result = value.toLong()
-        require(value.toDouble() == result.toDouble() && result in Int.MIN_VALUE..Int.MAX_VALUE) {
-            "Configuration '$name' path '$path' must be an integer in the Int range."
-        }
-        return result.toInt()
-    }
+    fun Configuration.requiredInt(path: String): Int = Numbers.int(requiredValue(path), "$name.$path")
 
-    fun Configuration.requiredLong(path: String): Long {
-        val value = requiredValue(path)
-        require(value is Number) { "Configuration '$name' path '$path' must be an integer." }
-        val result = value.toLong()
-        require(value.toDouble() == result.toDouble()) {
-            "Configuration '$name' path '$path' must be an integer in the Long range."
-        }
-        return result
-    }
+    fun Configuration.requiredLong(path: String): Long = Numbers.long(requiredValue(path), "$name.$path")
 
-    fun Configuration.requiredDouble(path: String): Double {
-        val value = requiredValue(path)
-        require(value is Number) { "Configuration '$name' path '$path' must be a number." }
-        return value.toDouble()
-    }
+    fun Configuration.requiredDouble(path: String): Double = Numbers.finite(requiredValue(path), "$name.$path")
 
     fun Configuration.requiredStringList(path: String): List<String> {
         val value = requiredValue(path)
@@ -54,16 +34,7 @@ object ConfigurationUtil {
     fun Configuration.requiredIntegerList(path: String): List<Int> {
         val value = requiredValue(path)
         require(value is List<*>) { "Configuration '$name' path '$path' must be a list of integers." }
-        return value.mapIndexed { index, element ->
-            require(element is Number) {
-                "Configuration '$name' path '$path[$index]' must be an integer."
-            }
-            val result = element.toLong()
-            require(element.toDouble() == result.toDouble() && result in Int.MIN_VALUE..Int.MAX_VALUE) {
-                "Configuration '$name' path '$path[$index]' must be an integer in the Int range."
-            }
-            result.toInt()
-        }
+        return value.mapIndexed { index, element -> Numbers.int(element, "$name.$path[$index]") }
     }
 
     fun Configuration.requiredMapList(path: String): List<Map<*, *>> {
@@ -92,8 +63,6 @@ object ConfigurationUtil {
         require(get(path) != null) { "Configuration '$name' is missing required path '$path'." }
     }
 
-    private fun Configuration.requiredValue(path: String): Any {
-        requirePresent(path)
-        return requireNotNull(get(path))
-    }
+    private fun Configuration.requiredValue(path: String): Any =
+        requireNotNull(get(path)) { "Configuration '$name' is missing required path '$path'." }
 }

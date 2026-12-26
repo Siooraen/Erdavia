@@ -1,0 +1,43 @@
+language:
+  current: "&7当前语言：&f{language}&7。可用语言：&f{languages}"
+  changed: "&a语言已切换为 {language}。"
+  unknown: "&c未知语言 {input}。请使用 /language 查看可用语言。"
+  save-failed: "&c无法保存语言偏好，请稍后再试。"
+
+core:
+  reloaded: "&aErdavia 配置与语言文件已重载。"
+  enabled: "Erdavia v{version} 已启用。"
+  module-enabled: "模块“{module}”已启用。"
+  development-version: "开发版本"
+  reload-failed: "&c重载失败，出错模块为 {module}。请查看控制台。"
+
+logs:
+  player-load-failed: "无法读取玩家 {player}：{error}"
+  player-save-failed: "无法保存玩家 {player}：{error}"
+  player-profile-operation-failed: "无法保存玩家 {player} 的存档操作：{error}"
+  chat-load-failed: "无法读取聊天数据：{error}"
+  chat-save-failed: "无法保存聊天数据：{error}"
+  friend-save-failed: "无法保存好友数据：{error}"
+  item-packet-render-failed: "无法渲染物品数据包 {packet}：{error}"
+  item-file-read-failed: "无法读取 {category} 物品文件“{file}”：{error}"
+  item-file-section-missing: "无法加载 {category} 物品文件“{file}”：缺少顶层 items 节点。"
+  item-definition-load-failed: "无法从“{file}”加载 {category} 物品“{item}”：{error}"
+  item-admin-operation-failed: "物品管理后台操作失败（玩家 {player}）：{error}"
+  level-reward-failed: "等级奖励扩展执行失败：{error}"
+  level-effect-failed: "升级显示效果执行失败：{error}"
+  trademarket-storage-failed: "交易市场存储操作 {operation} 失败：{error}"
+  guild-save-failed: "无法保存公会 {guild}：{error}"
+
+common:
+  no-permission: "&c你没有执行此操作的权限。"
+  player-not-found: "&c找不到在线玩家 {player}。"
+  none: "无"
+  unset: "未设置"
+  input:
+    cancel-word: "取消"
+    clear-word: "清空"
+  buttons:
+    previous: "&e上一页"
+    next: "&e下一页"
+    close: "&c关闭"
+    back: "&7返回"

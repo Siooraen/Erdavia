@@ -34,16 +34,16 @@ object TradeMarketModule : ErdaviaModule {
     }
 
     override fun reload() {
+        config.reload()
+        val candidate = TradeMarketSettings.from(config)
         TradeMarketMenus.closeAll()
         TradeMarketInputController.cancelAll()
-        config.reload()
-        settingsReference.set(TradeMarketSettings.from(config))
+        settingsReference.set(candidate)
     }
 
     override fun disable() {
         TradeMarketMenus.closeAll()
         TradeMarketInputController.cancelAll()
-        runCatching { TradeMarketService.save() }
         active.set(false)
         TradeMarketService.clear()
     }

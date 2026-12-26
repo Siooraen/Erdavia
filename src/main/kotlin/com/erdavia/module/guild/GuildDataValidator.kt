@@ -11,7 +11,7 @@ internal object GuildDataValidator {
             guild.fullName.length in settings.nameMinimumLength..settings.nameMaximumLength) {
             "Guild ${guild.id} has an invalid name."
         }
-        require(guild.tag.matches(Regex("[A-Z]{${settings.tagMinimumLength},${settings.tagMaximumLength}}"))) {
+        require(settings.validTag(guild.tag)) {
             "Guild ${guild.id} has an invalid tag."
         }
         require(guild.level in 1..settings.maximumLevel) {
@@ -53,7 +53,7 @@ internal object GuildDataValidator {
         require(guild.logs.all { log ->
             val vault = if (log.vault == GuildVaultKind.PUBLIC) guild.publicVault else guild.officerVault
             log.createdAt > 0L && log.actorName.isNotBlank() &&
-                (log.type !in setOf(GuildLogType.DEPOSIT, GuildLogType.WITHDRAW) || (log.amount > 0 && log.item.isNotBlank())) &&
+                (log.type != GuildLogType.DEPOSIT && log.type != GuildLogType.WITHDRAW || (log.amount > 0 && log.item.isNotBlank())) &&
                 (log.slot == null || log.slot in 0 until vault.slotCount)
         }) { "Guild ${guild.id} has invalid vault log records." }
     }

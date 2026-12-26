@@ -68,7 +68,7 @@ object GuildVaultDefaults {
 
 fun GuildSnapshot.deepCopy(): GuildSnapshot = copy(
     members = members.mapValuesTo(linkedMapOf()) { (_, member) -> member.copy() },
-    invitations = invitations.toMutableList(),
+    invitations = invitations.mapTo(mutableListOf()) { it.copy() },
     publicVault = publicVault.copy(pages = publicVault.pages.map(List<String>::toList)),
     officerVault = officerVault.copy(pages = officerVault.pages.map(List<String>::toList)),
     logs = logs.toMutableList(),

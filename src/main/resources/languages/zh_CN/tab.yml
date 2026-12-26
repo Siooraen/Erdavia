@@ -1,0 +1,13 @@
+tab:
+  columns:
+    server: "&f服务器"
+    friends: "&a好友"
+    party: "&e队伍"
+    guild: "&b公会"
+  empty:
+    friends: "&7暂无好友"
+    party:
+      1: "&7创建一个队伍"
+      2: "&7输入："
+      3: "&f/party create"
+    guild: "&7暂无公会"

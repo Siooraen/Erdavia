@@ -19,8 +19,9 @@ object LanguageCommand {
         dynamic(optional = true, comment = "language") {
             suggestion<Player> { _, _ -> LanguageModule.suggestions() }
             execute<Player> { player, _, argument ->
-                val selected = LanguageModule.select(player, argument)
+                val selected = LanguageModule.canonicalId(argument)?.let(LanguageModule::definition)
                     ?: return@execute player.localized("language.unknown", "input" to argument)
+                if (!LanguageModule.select(player, selected)) return@execute player.localized("language.save-failed")
                 player.localized("language.changed", "language" to selected.displayName)
             }
         }
