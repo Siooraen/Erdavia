@@ -76,6 +76,7 @@ command-filter:
   enabled: false
   blocked-message: '@lang:basic.command-filter.blocked'
   allowed-commands:
+    - atlas
     - ehelp
     - erdaviahelp
     - erdavia

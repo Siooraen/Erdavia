@@ -351,14 +351,20 @@ object ItemAdminEditorService {
         }
     }
 
-    fun setBaseStatValue(reference: ItemFileReference, itemId: String, statId: String, value: Double) {
+    fun setBaseStatValue(reference: ItemFileReference, itemId: String, statId: String, value: Double, maximum: Double = value) {
+        require(maximum.isFinite() && maximum >= value)
         require(reference.category == ItemCategory.EQUIPMENT) { "Only equipment has base stats." }
         require(value.isFinite()) { "Base stat value must be finite." }
         val normalized = statId.lowercase(Locale.ROOT)
         mutate(reference, itemId) {
             val path = "$itemPath.base-stats.$normalized"
             require(yaml.contains(path)) { "Base stat '$normalized' does not exist." }
-            yaml.set(path, value)
+            if (value == maximum) yaml.set(path, value)
+            else {
+                yaml.set(path, null)
+                yaml.set("$path.min", value)
+                yaml.set("$path.max", maximum)
+            }
         }
     }
 
@@ -668,9 +674,12 @@ object ItemAdminEditorService {
         return yaml.getConfigurationSection("$itemPath.base-stats")?.getKeys(false).orEmpty()
             .sorted()
             .map { rawId ->
+                val path = "$itemPath.base-stats.$rawId"
+                val min = yaml.getDouble(if (yaml.isConfigurationSection(path)) "$path.min" else path)
                 ItemAdminBaseStatSnapshot(
                     id = rawId.lowercase(Locale.ROOT),
-                    value = yaml.getDouble("$itemPath.base-stats.$rawId"),
+                    value = min,
+                    maximum = yaml.getDouble("$path.max", min),
                 )
             }
     }

@@ -1,5 +1,6 @@
 package com.erdavia.util
 
+import com.erdavia.module.map.MapModule
 import org.bukkit.entity.Player
 import java.lang.reflect.Method
 
@@ -9,6 +10,7 @@ object ActionBarUtil {
     private val access: ActionBarAccess by lazy(::resolveAccess)
 
     fun send(player: Player, message: String) {
+        MapModule.yieldActionBar(player)
         val components = access.fromLegacyText.invoke(null, message)
         access.sendMessage.invoke(player.spigot(), access.actionBar, components)
     }

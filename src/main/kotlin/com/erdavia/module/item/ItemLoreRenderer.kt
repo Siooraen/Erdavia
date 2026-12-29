@@ -497,7 +497,7 @@ object ItemLoreRenderer {
             "base-stat-id" -> definition.id
             "base-stat-name" -> LanguageModule.resolve(viewerId, definition.displayName)
             "base-stat-color" -> definition.color
-            "value" -> formatBaseStatValue(baseStat.value, definition, includeSuffix = false)
+            "value" -> formatBaseStatValue(baseStat, definition, includeSuffix = false)
             "value-raw" -> baseStat.value.toInt().toString()
             "suffix" -> definition.valueSuffix
             else -> match.value
@@ -513,25 +513,26 @@ object ItemLoreRenderer {
         return formatSignedValue(value, stat.definition, includeSuffix = false)
     }
 
-    private fun displayStatValue(stat: RolledStat): String {
+    internal fun displayStatValue(stat: RolledStat): String {
         return displayValue(stat) + stat.definition.valueSuffix
     }
 
     private fun displayBaseStatValue(value: BaseStatValue, definition: BaseStatDefinition): String {
-        return formatBaseStatValue(value.value, definition, includeSuffix = true)
+        return formatBaseStatValue(value, definition, includeSuffix = true)
     }
 
     private fun formatBaseStatValue(
-        value: Double,
+        stat: BaseStatValue,
         definition: BaseStatDefinition,
         includeSuffix: Boolean,
     ): String {
-        val integer = value.toInt()
+        val integer = stat.value.toInt()
         val colors = ItemModule.settings.display.valueColors
         val color = if (integer >= 0) colors.positive else colors.negative
         val sign = if (integer >= 0) "+" else "-"
         val magnitude = if (integer < 0) -integer.toLong() else integer.toLong()
         val suffix = if (includeSuffix) definition.valueSuffix else ""
+        if (stat.maximum != stat.value) return "$color$integer-${stat.maximum.toInt()}$suffix"
         return "$color$sign$magnitude$suffix"
     }
 

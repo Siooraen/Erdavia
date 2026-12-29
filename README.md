@@ -1,6 +1,6 @@
 # Erdavia
 
-基于 TabooLib、Gradle Kotlin DSL 与 Kotlin 编写的模块化 Paper 服务端插件。包含 15 个模块，覆盖语言、基础规则、MOTD、存档、个人仓库、等级、聊天、好友、公会、Tab、物品、自制、货币、交易市场和勋章。
+基于 TabooLib、Gradle Kotlin DSL 与 Kotlin 编写的模块化 Paper 服务端插件。包含 16 个模块，覆盖语言、基础规则、MOTD、存档、个人仓库、等级、聊天、好友、公会、Tab、探索地图、物品、自制、货币、交易市场和勋章。
 
 ## 环境与版本
 
@@ -25,7 +25,13 @@ Linux/macOS：
 ./gradlew build
 ```
 
-成品位于 `dist/Erdavia-1.6.0.jar`。对应的运行验证使用 Paper 26.1.2 build 74 和 Java 25。停服并备份后再替换 `plugins` 目录中的插件，保留一个 Erdavia JAR。
+构建同时输出 `dist/Erdavia-1.7.0.jar` 和 `dist/Erdavia-Pack-26.1.2.zip`。离线构建可将 `paperLibraries` 指向 Paper 26.1.2 build 74 的 libraries 目录，路径包含中文时推荐设置环境变量 `ORG_GRADLE_PROJECT_paperLibraries`。Paper 和 Adventure 由服务端提供。
+
+## 地图与装备展示
+
+停服后只保留一个 Erdavia 插件，移走单独的 ErdaviaHUD 插件。客户端启用配套 ZIP，停用旧 HUD 资源包。旧探索记录可在停服后从 `plugins/ErdaviaHUD/trails` 复制至 `plugins/Erdavia/trails`，不要覆盖已有记录。
+
+使用 `/atlas small` 打开地图，`/atlas large` 展开，`/atlas off` 关闭。普通装备、自制装备的卡片由 Item 模块渲染，鼠标悬停在背包物品上按 F 翻页。详见 [地图架构](doc/Map模块架构.md) 与 [装备 HUD](doc/Item模块架构.md)。
 
 查看[使用文档](doc/使用文档.md)、[多语言与配置](doc/多语言与配置.md)和[架构文档目录](doc/README.md)。该文件会在执行 `build` 时自动更新，也可以单独执行 `.\gradlew.bat generatePluginDocs` 重新生成。
 

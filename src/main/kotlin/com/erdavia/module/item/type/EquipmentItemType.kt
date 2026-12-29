@@ -1,6 +1,7 @@
 package com.erdavia.module.item.type
 
 import com.erdavia.module.item.EquipmentItemDefinition
+import com.erdavia.module.item.EquipmentQuest
 import com.erdavia.module.item.BaseStatValue
 import com.erdavia.module.item.IdentifiedItemTemplate
 import com.erdavia.module.item.ItemDefinition
@@ -79,6 +80,10 @@ object EquipmentItemType : ItemTypeHandler {
             },
             baseStats = loadBaseStats(config, path, settings),
             stats = loadStats(config, path, settings),
+            quest = if (config.contains("$path.requirements.quest")) EquipmentQuest(
+                config.requiredString("$path.requirements.quest.name").also { require(it.isNotBlank()) },
+                config.requiredString("$path.requirements.quest.permission").also { require(it.isNotBlank()) },
+            ) else null,
         )
     }
 
@@ -151,9 +156,14 @@ object EquipmentItemType : ItemTypeHandler {
         return config.requiredSection("$itemPath.base-stats").getKeys(false).map { rawId ->
             val id = rawId.lowercase(Locale.ROOT)
             require(id in settings.baseStats) { "unknown equipment base stat '$id'" }
-            val value = config.requiredDouble("$itemPath.base-stats.$rawId")
-            require(value.isFinite()) { "equipment base stat '$id' must be finite" }
-            BaseStatValue(id, value)
+            val path = "$itemPath.base-stats.$rawId"
+            if (config.getConfigurationSection(path) == null) BaseStatValue(id, config.requiredDouble(path))
+            else {
+                val min = config.requiredDouble("$path.min")
+                val max = config.requiredDouble("$path.max")
+                require(min <= max) { "$path.min must not exceed max" }
+                BaseStatValue(id, min, max)
+            }
         }
     }
 

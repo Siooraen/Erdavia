@@ -664,7 +664,7 @@ object ItemAdminEditorMenus {
                 icon(
                     Material.IRON_INGOT,
                     text(player, "item.admin.ui.base-stat-entry", "stat" to stat.id),
-                    listOf(text(player, "item.admin.ui.range-value", "value" to format(stat.value))),
+                    listOf(text(player, "item.admin.ui.range-value", "value" to baseStatValue(stat))),
                 )
             }
             onClick { event, stat ->
@@ -713,7 +713,7 @@ object ItemAdminEditorMenus {
                 Material.IRON_INGOT,
                 player,
                 "item.admin.ui.fixed-value",
-                format(stat.value),
+                baseStatValue(stat),
             )) {
                 requestDouble(
                     player,
@@ -721,6 +721,17 @@ object ItemAdminEditorMenus {
                     { openBaseStat(it, reference, itemId, statId) },
                 ) { current, value ->
                     ItemAdminEditorService.setBaseStatValue(reference, itemId, statId, value)
+                    updated(current)
+                    openBaseStat(current, reference, itemId, statId)
+                }
+            }
+            set(10, icon(Material.REPEATER, text(player, "item.hud.damage-range"))) {
+                requestRange(
+                    player,
+                    text(player, "item.admin.prompts.range", "separator" to ItemModule.settings.adminBrowser.loreSeparator),
+                    { openBaseStat(it, reference, itemId, statId) },
+                ) { current, min, max ->
+                    ItemAdminEditorService.setBaseStatValue(reference, itemId, statId, min, max)
                     updated(current)
                     openBaseStat(current, reference, itemId, statId)
                 }
@@ -1095,6 +1106,9 @@ object ItemAdminEditorMenus {
             else -> Material.PAPER
         }
     }
+
+    private fun baseStatValue(stat: ItemAdminBaseStatSnapshot): String =
+        if (stat.value == stat.maximum) format(stat.value) else "${format(stat.value)} - ${format(stat.maximum)}"
 
     private fun format(value: Double?): String {
         if (value == null) return "-"

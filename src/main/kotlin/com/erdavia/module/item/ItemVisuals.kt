@@ -94,7 +94,7 @@ internal object ItemVisuals {
     }
 
     /** Pixel advances, including bold, formatting and code points; never split a surrogate pair. */
-    private fun wrap(value: String, settings: ItemVisualSettings): List<String> {
+    internal fun wrap(value: String, settings: ItemVisualSettings, limit: Int = settings.maximumWidth): List<String> {
         if (value.isEmpty()) return listOf("")
         val lines = mutableListOf<String>()
         var current = StringBuilder()
@@ -117,7 +117,7 @@ internal object ItemVisuals {
                 in 0xE000..0xF8FF -> settings.glyphWidth
                 else -> settings.unicodeWidth
             } + if (bold && cp != 32) 1 else 0
-            if (width + advance > settings.maximumWidth && width > 0) {
+            if (width + advance > limit && width > 0) {
                 val completed = current.toString()
                 lines += completed
                 current = StringBuilder(ChatColor.getLastColors(completed))

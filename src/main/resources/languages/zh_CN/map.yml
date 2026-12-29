@@ -1,0 +1,6 @@
+map:
+  small: "&6✦ &f小地图已开启。潜行 + F 切换大小，/atlas off 关闭。"
+  large: "&6✦ &fWASD 平移 · 滚轮缩放 · 空格回中 · 潜行 + F 收起"
+  hidden: "&7地图已关闭。"
+  disabled: "&c地图目前不可用。"
+  usage: "&7/atlas [on|off|small|large]"

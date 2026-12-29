@@ -1,6 +1,7 @@
 package com.erdavia.module.item
 
 import com.erdavia.core.module.ErdaviaModule
+import com.erdavia.module.item.hud.HudSettings
 import com.erdavia.module.item.type.ItemCategory
 import com.erdavia.module.item.type.ItemTypeRegistry
 import org.bukkit.Bukkit
@@ -32,7 +33,12 @@ object ItemModule : ErdaviaModule {
     lateinit var visualConfig: Configuration
         private set
 
+    @Config("item-hud.yml")
+    lateinit var hudConfig: Configuration
+        private set
+
     private data class Catalog(
+        val hud: HudSettings,
         val settings: ItemSettings,
         val visuals: ItemVisualSettings,
         val definitions: Map<String, ItemDefinition>,
@@ -42,6 +48,7 @@ object ItemModule : ErdaviaModule {
     private lateinit var catalog: Catalog
     private val scheduledViewRefreshes = ConcurrentHashMap.newKeySet<java.util.UUID>()
 
+    internal val hud: HudSettings get() = catalog.hud
     val visuals: ItemVisualSettings get() = catalog.visuals
     val settings: ItemSettings get() = catalog.settings
     val isActive: Boolean get() = active.get() && settings.enabled
@@ -56,6 +63,7 @@ object ItemModule : ErdaviaModule {
         IdentifierMenu.closeAll()
         config.reload()
         visualConfig.reload()
+        hudConfig.reload()
         loadConfiguration()
         Bukkit.getOnlinePlayers().forEach(Player::updateInventory)
     }
@@ -184,7 +192,7 @@ object ItemModule : ErdaviaModule {
         val loadedVisuals = ItemVisualSettings.from(visualConfig)
         val loadedSettings = ItemSettings.from(config)
         val loadedDefinitions = ItemDefinitionRepository.load(itemsDirectory(), loadedSettings)
-        catalog = Catalog(loadedSettings, loadedVisuals, loadedDefinitions)
+        catalog = Catalog(HudSettings(hudConfig, loadedSettings), loadedSettings, loadedVisuals, loadedDefinitions)
     }
 
     private fun Int?.orZero(): Int = this ?: 0

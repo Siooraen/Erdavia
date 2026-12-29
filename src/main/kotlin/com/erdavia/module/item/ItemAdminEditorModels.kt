@@ -40,6 +40,7 @@ data class ItemAdminRangeSnapshot(
 data class ItemAdminBaseStatSnapshot(
     val id: String,
     val value: Double,
+    val maximum: Double,
 )
 
 data class ItemAdminRequirementSnapshot(

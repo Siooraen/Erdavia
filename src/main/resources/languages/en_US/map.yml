@@ -1,0 +1,6 @@
+map:
+  small: "&6✦ &fMinimap on. Sneak + F to expand, /atlas off to hide."
+  large: "&6✦ &fWASD to pan · Scroll to zoom · Space to center · Sneak + F to shrink"
+  hidden: "&7Map hidden."
+  disabled: "&cMap unavailable."
+  usage: "&7/atlas [on|off|small|large]"

@@ -8,6 +8,7 @@ import org.bukkit.GameMode
 import org.bukkit.entity.Villager
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.player.PlayerResourcePackStatusEvent
 import org.bukkit.inventory.EquipmentSlot
 import taboolib.common.platform.event.SubscribeEvent
 
@@ -62,6 +63,11 @@ object ItemListener {
         if (!IdentifierService.isIdentifier(villager)) return
         event.isCancelled = true
         IdentifierMenu.open(event.player)
+    }
+
+    @SubscribeEvent
+    fun onPackChange(event: PlayerResourcePackStatusEvent) {
+        if (ItemModule.isActive) ItemModule.schedulePlayerViewRefresh(event.player)
     }
 
     @SubscribeEvent

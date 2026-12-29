@@ -1,6 +1,7 @@
 package com.erdavia.module.item
 
 import com.erdavia.module.craft.CraftModule
+import com.erdavia.module.item.hud.EquipmentHud
 import com.erdavia.util.setModelData
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -53,7 +54,6 @@ object ItemViewRenderer {
         resolve(data)?.let { render(it, viewer, copy) }
 
     private fun render(view: View, viewer: Player?, copy: () -> ItemStack): ItemStack? {
-        val name = displayName(view, viewer) ?: return null
         val (data, definition, rarity) = view
         val unidentified = (definition as? EquipmentItemDefinition)
             ?.takeIf { it.requiresIdentification && !data.identified }?.unidentifiedDisplay
@@ -61,7 +61,13 @@ object ItemViewRenderer {
         unidentified?.material?.let(Material::matchMaterial)?.let { clone.type = it }
         val meta = clone.itemMeta ?: return null
         if (unidentified != null) meta.setModelData(unidentified.customModelData)
-        meta.setDisplayName(name)
+        val hud = hud(view, viewer)
+        if (hud != null) {
+            hud.apply(meta)
+            clone.itemMeta = meta
+            return clone
+        }
+        meta.setDisplayName(displayName(view, viewer) ?: return null)
         val pages = pages(definition, rarity, data, viewer)
         val page = ItemPageState.current(viewer, data, pages.size)
         ItemVisuals.apply(meta, rarity.id, pages[page], page, pages.size, viewer?.uniqueId)
@@ -69,8 +75,17 @@ object ItemViewRenderer {
         return clone
     }
 
+    private fun hud(view: View, viewer: Player?): EquipmentHud? {
+        val gear = view.definition as? EquipmentItemDefinition ?: return null
+        if (viewer == null || !ItemModule.visuals.enabled || gear.requiresIdentification && !view.data.identified) return null
+        if (!ItemModule.hud.accepts(viewer, gear, view.data.crafted != null)) return null
+        return EquipmentHud(viewer, gear, view.rarity, view.data)
+    }
+
     fun pageCount(source: ItemStack, viewer: Player? = null): Int {
-        val (data, definition, rarity) = resolve(source) ?: return 0
+        val view = resolve(source) ?: return 0
+        hud(view, viewer)?.let { return it.pageCount }
+        val (data, definition, rarity) = view
         return pages(definition, rarity, data, viewer).size
     }
 

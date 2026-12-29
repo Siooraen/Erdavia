@@ -1,0 +1,31 @@
+item:
+  hud:
+    damage-range: "设置基础属性范围"
+    full: "&c请先空出一个背包格。"
+    missing: "&c未找到装备。可选 {ids}"
+    reload: "&a已重载物品与地图配置。"
+    invalid: "&c配置无效，请检查控制台。"
+    quality: "整体品质"
+    rerolls: "鉴定 {amount} 次"
+    fixed: "固定"
+    description: "物品描述"
+    class: "职业需求"
+    level: "战斗等级"
+    quest: "任务需求"
+    speed: "攻击速度"
+    speeds: {VERY_SLOW: 极慢, SLOW: 慢速, NORMAL: 普通, FAST: 快速, VERY_FAST: 极快}
+    forging: "锻造品质"
+    fire: "火焰伤害"
+    critical: "暴击几率"
+    mana: "法力回复"
+    ember:
+      name: "暮烬 · 长剑"
+      type: "遗物   /   单手剑"
+      skill: "余烬回响"
+      first: "第三次斩击会点燃目标，"
+      second: "余火持续三秒。"
+    frost:
+      name: "潮汐 · 霜杖"
+      type: "遗物   /   法杖"
+      skill: "静水"
+      first: "寒流掠过后留下霜径。"

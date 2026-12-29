@@ -1,11 +1,26 @@
-# Erdavia Item 模块架构（1.6.0）
+# Erdavia Item 模块架构（1.7.0）
 
-## 资源包展示扩展（2026-10-23）
+## 装备 HUD
 
-新增 `ItemVisualSettings` 与 `ItemVisuals`，配置位于 `item-visuals.yml`。已有领域对象与属性算法不变：`ItemLoreRenderer` 生成本地化数值行，`ItemVisuals` 解析 `[icon:key]`、按像素宽度换行和分页，`ItemViewRenderer` 给客户端副本设置 `tooltip_style`，`ItemPacketProjector` 沿用现有发包路径。`ItemListener` 使用观看者语言计算实际页数。创造模式清理副本时同时清除客户端外框组件。
+ItemModule 从 `item-hud.yml` 加载装备卡片设置。ItemViewRenderer 解析普通物品或 CraftModule 生成的装备，仅对匹配模板且已鉴定或无需鉴定的装备启用 EquipmentHud。材料、未鉴定装备和未选中的模板保留原有 ItemLoreRenderer 逻辑。物品栏发包时只修改客户端副本。实际翻页和页数计算使用相同渲染规则。
 
-资源包提供七品质九宫格 Tooltip、64 个私用字形、原生 CustomModelData 范围映射；普通文本使用原版字体。完整安装、已实现边界和源码映射见工作区 `docs/资源包接入说明.md`。当前未实现独立 HTML AST、固定五列需求或任意区块保持跨页；原型研究文档中的这些设想不能当作已有功能。
+卡片按查看者的语言和选中存档显示装备类型、攻速、基础属性、五项技能需求、职业、等级、词条与品质。固定词条不计入整体品质。F 在背包中翻页，描述另起一页。HUD 字体、外框与品质条由配套资源包提供。交易市场追加信息时保留原有字体组件。
 
+装备定义中的可选示例
+
+```yaml
+base-stats:
+  physical_damage: {min: 300, max: 350}
+requirements:
+  level: 18
+  classes: [WARRIOR]
+  skills: {STRENGTH: 12}
+  quest:
+    name: "星辉试炼"
+    permission: "erdavia.quest.starlight"
+```
+
+基础属性可继续写单个数值。范围只用于展示。任务行可省略，设置后以查看者是否有对应权限显示勾叉，不负责执行任务或限制穿戴。名称可引用 `@lang:` 文本。
 
 > 本文档是 Item 模块的架构源文档，由 Gradle 在构建时复制生成 `Item模块架构.md`。配置结构以源码和 `src/main/resources/item.yml` 为准。
 

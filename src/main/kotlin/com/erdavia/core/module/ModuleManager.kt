@@ -10,6 +10,7 @@ import com.erdavia.module.guild.GuildModule
 import com.erdavia.module.item.ItemModule
 import com.erdavia.module.language.LanguageModule
 import com.erdavia.module.level.LevelModule
+import com.erdavia.module.map.MapModule
 import com.erdavia.module.motd.MotdModule
 import com.erdavia.module.player.PlayerModule
 import com.erdavia.module.tab.TabModule
@@ -35,6 +36,7 @@ object ModuleManager {
         ChatModule,
         FriendModule,
         TabModule,
+        MapModule,
         MotdModule,
     )
 

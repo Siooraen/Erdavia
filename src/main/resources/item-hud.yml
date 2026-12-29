@@ -1,0 +1,36 @@
+# Requires the matching Erdavia client resource pack. Turn off to use existing text templates.
+enabled: true
+# Turn on only when the server distributes the pack. Local packs do not report a status.
+require-server-pack: false
+content-lines: 18
+templates: [default, compact, roll-quality]
+crafted: true
+# Display order of the five icons, left to right.
+skills: [AGILITY, STRENGTH, VITALITY, INTELLIGENCE, DEXTERITY]
+# /elore demo [id] keeps the two original standalone relic samples.
+samples:
+  demo:
+    material: IRON_SWORD
+    name: "@lang:item.hud.ember.name"
+    icon: blade
+    type: "@lang:item.hud.ember.type"
+    quality: 83
+    quality-label: "@lang:item.hud.forging"
+    stats:
+      attack: {icon: attack, label: "@lang:item.base-stats.physical-damage", value: "+134"}
+      flame: {icon: flame, label: "@lang:item.hud.fire", value: "+26"}
+      star: {icon: star, label: "@lang:item.hud.critical", value: "+12%"}
+    skill: "@lang:item.hud.ember.skill"
+    description: ["@lang:item.hud.ember.first", "@lang:item.hud.ember.second"]
+  frost:
+    material: BLAZE_ROD
+    name: "@lang:item.hud.frost.name"
+    icon: staff
+    type: "@lang:item.hud.frost.type"
+    quality: 96
+    quality-label: "@lang:item.hud.forging"
+    stats:
+      star: {icon: star, label: "@lang:item.base-stats.magic-damage", value: "+186"}
+      drop: {icon: drop, label: "@lang:item.hud.mana", value: "+7/s"}
+    skill: "@lang:item.hud.frost.skill"
+    description: ["@lang:item.hud.frost.first"]

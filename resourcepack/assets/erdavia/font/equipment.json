@@ -1,0 +1,328 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/bow.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/spear.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/sword.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/wand.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/dagger.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/totem.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/crossbow.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/helmet.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/chestplate.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/leggings.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/boots.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/necklace.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/bracelet.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/ring.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_common.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_unique.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_rare.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_legendary.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_fabled.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_mythic.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/folio/pennant_crafted.png",
+      "height": 17,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/agility.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/agility_dim.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/strength.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/strength_dim.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/vitality.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/vitality_dim.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/intelligence.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/intelligence_dim.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/dexterity.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/dexterity_dim.png",
+      "height": 22,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/zero.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/divider.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/key_f.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/active.png",
+      "height": 5,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/inactive.png",
+      "height": 5,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

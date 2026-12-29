@@ -1,0 +1,10 @@
+# Install the matching resource pack before turning the map on.
+enabled: true
+enabled-on-join: false
+update-ticks: 6
+reveal-radius: 10
+large-scale: 3
+player-size:
+  small: 9
+  large: 12
+sneak-swap: true

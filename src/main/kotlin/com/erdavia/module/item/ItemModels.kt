@@ -31,7 +31,10 @@ data class BaseStatDefinition(
 data class BaseStatValue(
     val statId: String,
     val value: Double,
+    val maximum: Double = value,
 )
+
+data class EquipmentQuest(val name: String, val permission: String)
 
 data class RequirementDefinition(
     val id: String,
@@ -112,6 +115,7 @@ data class EquipmentItemDefinition(
     val unidentifiedDisplay: UnidentifiedItemTemplate?,
     val baseStats: List<BaseStatValue>,
     val stats: List<StatRange>,
+    val quest: EquipmentQuest? = null,
 ) : ItemDefinition {
     override val category: ItemCategory = ItemCategory.EQUIPMENT
 }

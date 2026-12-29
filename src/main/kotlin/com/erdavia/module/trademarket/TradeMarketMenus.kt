@@ -1,5 +1,7 @@
 package com.erdavia.module.trademarket
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+import net.kyori.adventure.text.format.TextDecoration
 import com.erdavia.module.currency.CurrencyModule
 import com.erdavia.module.item.BukkitItemCodec
 import com.erdavia.module.item.ItemModule
@@ -296,7 +298,11 @@ object TradeMarketMenus {
                 "listing-id" to listing.id,
             )
         }
-        meta.lore = meta.lore.orEmpty() + extra.map(::color)
+        // Keep the equipment's component fonts, shadow settings and shader color intact.
+        val legacy = LegacyComponentSerializer.legacySection()
+        meta.lore(meta.lore().orEmpty() + extra.map {
+            legacy.deserialize(color(it)).decoration(TextDecoration.ITALIC, false)
+        })
         preview.itemMeta = meta
         return preview
     }

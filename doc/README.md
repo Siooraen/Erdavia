@@ -7,6 +7,7 @@
 | [Player](Player模块架构.md) | 账号、UUID 存档、断线、选档与垃圾桶 |
 | [Vault](Vault模块架构.md) | 共享与独立仓库、容量、购买与存取 |
 | [Level](Level模块架构.md) | 等级曲线、结算、升级效果 |
+| [Map](Map模块架构.md) | 探索记录、输入、地图缩放与资源包 |
 | [Item](Item模块架构.md) | 物品定义、编辑、鉴定、Lore 发包 |
 | [TradeMarket](TradeMarket模块架构.md) | 余额、订单、搜索与失败回滚 |
 | [Friend](Friend模块架构.md) | 好友申请、关系、聊天与通知 |

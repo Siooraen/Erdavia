@@ -41,12 +41,21 @@ taboolib {
 
 repositories {
     mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/") { content { includeGroup("io.papermc.paper") } }
     maven("https://libraries.minecraft.net") {
         content { includeGroup("com.mojang") }
     }
 }
 
 dependencies {
+    val paperLibraries = providers.gradleProperty("paperLibraries").orNull
+    if (paperLibraries == null) {
+        compileOnly("io.papermc.paper:paper-api:26.1.2.build.74-stable")
+    } else {
+        compileOnly(fileTree(paperLibraries) {
+            include("io/papermc/paper/paper-api/**/*.jar", "net/kyori/**/*.jar", "net/md-5/**/*.jar")
+        })
+    }
     compileOnly("ink.ptms.core:v260100:260100")
     compileOnly(kotlin("stdlib"))
     // Runtime libraries are provided by Paper 26.1.2 and must not be shaded.
@@ -73,6 +82,16 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 tasks.jar {
     manifest.attributes("Implementation-Version" to project.version.toString())
     destinationDirectory.set(layout.projectDirectory.dir("dist"))
+}
+
+val equipmentPack by tasks.registering(Zip::class) {
+    group = "build"
+    description = "Bundle the matching map, fonts, tooltip sprites and shaders."
+    from("resourcepack")
+    archiveFileName.set("Erdavia-Pack-26.1.2.zip")
+    destinationDirectory.set(layout.projectDirectory.dir("dist"))
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
 }
 
 val languageRoot = file("src/main/resources/languages")
@@ -244,6 +263,8 @@ val generatePluginDocs by tasks.registering {
         "FRIEND_CONFIG" to "friend.yml",
         "GUILD_CONFIG" to "guild.yml",
         "TAB_CONFIG" to "tab.yml",
+        "MAP_CONFIG" to "map.yml",
+        "ITEM_HUD_CONFIG" to "item-hud.yml",
         "LANGUAGE_CONFIG" to "language.yml",
     ).mapValues { (_, path) -> layout.projectDirectory.file("src/main/resources/$path") }
 
@@ -310,5 +331,5 @@ val generatePluginDocs by tasks.registering {
 }
 
 tasks.build {
-    dependsOn(generatePluginDocs, validateGuildRuntimeCompatibility)
+    dependsOn(generatePluginDocs, validateGuildRuntimeCompatibility, equipmentPack)
 }

@@ -1,0 +1,31 @@
+item:
+  hud:
+    damage-range: "Set base attribute range"
+    full: "&cFree an inventory slot first."
+    missing: "&cUnknown sample. Choose from {ids}"
+    reload: "&aItem and map settings reloaded."
+    invalid: "&cInvalid settings. Check the console."
+    quality: "Quality"
+    rerolls: "Rolls {amount}"
+    fixed: "Fixed"
+    description: "Description"
+    class: "Class"
+    level: "Combat level"
+    quest: "Quest"
+    speed: "Attack speed"
+    speeds: {VERY_SLOW: Very slow, SLOW: Slow, NORMAL: Normal, FAST: Fast, VERY_FAST: Very fast}
+    forging: "Forge quality"
+    fire: "Fire damage"
+    critical: "Critical chance"
+    mana: "Mana regen"
+    ember:
+      name: "Emberfall"
+      type: "Relic   /   Sword"
+      skill: "Echo of embers"
+      first: "Every third strike ignites its target"
+      second: "for three seconds."
+    frost:
+      name: "Tidefrost"
+      type: "Relic   /   Staff"
+      skill: "Still water"
+      first: "Leaves a trail of frost."
