@@ -2,7 +2,7 @@
 enabled: true
 # Turn on only when the server distributes the pack. Local packs do not report a status.
 require-server-pack: false
-content-lines: 18
+content-lines: 14
 templates: [default, compact, roll-quality]
 crafted: true
 # Display order of the five icons, left to right.

@@ -94,7 +94,12 @@ internal object ItemVisuals {
     }
 
     /** Pixel advances, including bold, formatting and code points; never split a surrogate pair. */
-    internal fun wrap(value: String, settings: ItemVisualSettings, limit: Int = settings.maximumWidth): List<String> {
+    internal fun wrap(
+        value: String,
+        settings: ItemVisualSettings,
+        limit: Int = settings.maximumWidth,
+        measure: ((Int) -> Int)? = null,
+    ): List<String> {
         if (value.isEmpty()) return listOf("")
         val lines = mutableListOf<String>()
         var current = StringBuilder()
@@ -112,11 +117,11 @@ internal object ItemVisuals {
                 continue
             }
             val cp = value.codePointAt(index)
-            val advance = when (cp) {
+            val advance = (measure?.invoke(cp) ?: when (cp) {
                 in 32..126 -> settings.asciiWidths[cp - 32]
                 in 0xE000..0xF8FF -> settings.glyphWidth
                 else -> settings.unicodeWidth
-            } + if (bold && cp != 32) 1 else 0
+            }) + if (bold && cp != 32) 1 else 0
             if (width + advance > limit && width > 0) {
                 val completed = current.toString()
                 lines += completed

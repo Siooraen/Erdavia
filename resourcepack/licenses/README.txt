@@ -1,0 +1,1 @@
+Erdavia Lore bitmap subset (modified atlas layout and spacing). Source: https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10 . Monospaced Simplified Chinese BDF, sizes 8, 10 and 12. Original notices and SIL Open Font Licenses are bundled in the corresponding size directories.

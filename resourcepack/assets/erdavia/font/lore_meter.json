@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/quality_bar.png",
+      "height": 6,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

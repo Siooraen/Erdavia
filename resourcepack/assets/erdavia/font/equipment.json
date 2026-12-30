@@ -3,7 +3,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/bow.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -12,7 +12,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/spear.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -21,7 +21,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/sword.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -30,7 +30,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/wand.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -39,7 +39,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/dagger.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -48,7 +48,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/totem.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -57,7 +57,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/crossbow.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -66,7 +66,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/helmet.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -75,7 +75,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/chestplate.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -84,7 +84,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/leggings.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -93,7 +93,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/boots.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -102,7 +102,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/necklace.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -111,7 +111,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/bracelet.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -120,7 +120,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/types/ring.png",
-      "height": 32,
+      "height": 18,
       "ascent": 7,
       "chars": [
         ""
@@ -129,7 +129,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/common.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -138,7 +138,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/unique.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -147,7 +147,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/rare.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -156,7 +156,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/legendary.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -165,7 +165,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/epic.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -174,7 +174,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/peerless.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -183,7 +183,7 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/rarity/crafted.png",
-      "height": 17,
+      "height": 14,
       "ascent": 7,
       "chars": [
         ""
@@ -192,8 +192,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/agility.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -201,8 +201,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/agility_dim.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -210,8 +210,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/strength.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -219,8 +219,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/strength_dim.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -228,8 +228,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/vitality.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -237,8 +237,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/vitality_dim.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -246,8 +246,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/intelligence.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -255,8 +255,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/intelligence_dim.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -264,8 +264,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/dexterity.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -273,8 +273,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/dexterity_dim.png",
-      "height": 18,
-      "ascent": 8,
+      "height": 14,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -291,8 +291,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/divider.png",
-      "height": 8,
-      "ascent": 7,
+      "height": 5,
+      "ascent": 5,
       "chars": [
         ""
       ]
@@ -300,8 +300,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/pagination/key_f.png",
-      "height": 10,
-      "ascent": 8,
+      "height": 8,
+      "ascent": 7,
       "chars": [
         ""
       ]

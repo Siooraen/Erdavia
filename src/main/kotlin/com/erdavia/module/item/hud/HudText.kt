@@ -12,7 +12,7 @@ import org.bukkit.ChatColor
 
 /** Widths in GUI pixels, shared by the component layout and equipment.json. */
 internal object HudText {
-    const val WIDTH = 168
+    const val WIDTH = 128
     const val IVORY = 0xE6E1D3
     const val GRAY = 0xA29FA5
     const val GOLD = 0xD9BE91
@@ -27,25 +27,38 @@ internal object HudText {
 
     fun plain(value: String) = ChatColor.stripColor(color(value)).orEmpty()
 
-    fun width(value: String): Int {
-        val config = ItemModule.visuals
+    // Source pixel grids are rendered at half height. BitmapProvider adds one GUI pixel.
+    enum class Face(size: Int, val latin: Int, val cjk: Int) {
+        TITLE(12, 4, 7), BODY(10, 4, 6), DETAIL(8, 3, 6);
+
+        val key = Key.key("erdavia:lore_$size")
+
+        fun advance(cp: Int): Int = when (cp) {
+            32 -> if (this == DETAIL) 2 else 3
+            in 33..126 -> latin
+            in 0xE000..0xF8FF -> ItemModule.visuals.glyphWidth
+            else -> cjk
+        }
+    }
+
+    fun width(value: String, face: Face = Face.BODY): Int {
         val s = plain(value)
         var x = 0
         var index = 0
         while (index < s.length) {
             val cp = s.codePointAt(index)
-            x += when (cp) {
-                in 32..126 -> config.asciiWidths[cp - 32]
-                in 0xE000..0xF8FF -> config.glyphWidth
-                else -> config.unicodeWidth
-            }
+            x += face.advance(cp)
             index += Character.charCount(cp)
         }
         return x
     }
 
-    fun quality(percent: Int): Component = Component.text("\uE160", TextColor.color(0xFE6100 + percent.coerceIn(0, 100)))
-        .font(meter).decoration(TextDecoration.ITALIC, false).shadowColor(ShadowColor.none())
+    private val compactMeter = Key.key("erdavia:lore_meter")
+
+    fun quality(percent: Int, compact: Boolean = false): Component =
+        Component.text("\uE160", TextColor.color(0xFE6100 + percent.coerceIn(0, 100)))
+            .font(if (compact) compactMeter else meter)
+            .decoration(TextDecoration.ITALIC, false).shadowColor(ShadowColor.none())
 
     private fun shift(px: Int) = Component.text(buildString {
         for (bit in 0..8) if (kotlin.math.abs(px) and (1 shl bit) != 0) {
@@ -74,13 +87,13 @@ internal object HudText {
             put(x, Component.text(glyph, TextColor.color(0xffffff)), visuals.glyphWidth)
         }
 
-        fun label(x: Int, value: String, rgb: Int = IVORY) {
+        fun label(x: Int, value: String, rgb: Int = IVORY, face: Face = Face.BODY) {
             val message = legacy.deserialize(color(value)).colorIfAbsent(TextColor.color(rgb))
-            put(x, message, width(value))
+            put(x, message.font(face.key), width(value, face))
         }
 
-        fun right(value: String, rgb: Int, margin: Int = 0) =
-            label(maxOf(pen + 2, WIDTH - margin - width(value)), value, rgb)
+        fun right(value: String, rgb: Int, margin: Int = 0, face: Face = Face.BODY) =
+            label(maxOf(pen + 2, WIDTH - margin - width(value, face)), value, rgb, face)
 
         fun build(): Component = builder.build()
     }
