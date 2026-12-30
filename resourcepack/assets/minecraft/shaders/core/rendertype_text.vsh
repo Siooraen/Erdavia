@@ -26,6 +26,39 @@ void main() {
     atlasPoint = vec2(0.0);
     kind = 0;
     ivec3 code = ivec3(round(Color.rgb * 255.0));
+    // Match the reserved HudText.raised palette only in orthographic GUI rendering.
+    if (ProjMat[3][3] >= 0.5) {
+        int tagColor = (code.r << 16) | (code.g << 8) | code.b;
+        // Weapon rarity, slash and type share the same two-pixel offset.
+        if (tagColor == 0xf7f5ed ||
+            tagColor == 0x94e897 ||
+            tagColor == 0x91cbfd ||
+            tagColor == 0xe3a7fd ||
+            tagColor == 0xfcda83 ||
+            tagColor == 0xfc6467 ||
+            tagColor == 0x03aba8 ||
+            tagColor == 0xa19ea7 ||
+            tagColor == 0xe5e0d1) {
+            gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, 2.0, 0.0), 1.0);
+            vertexColor.rgb = vec3(code ^ ivec3(3,1,2)) / 255.0 * sample_lightmap(Sampler2, UV2).rgb;
+            return;
+        }
+        if (tagColor == 0xfefdfc ||
+            tagColor == 0x82ddb3 ||
+            tagColor == 0xf2898b ||
+            tagColor == 0xa39da6 ||
+            tagColor == 0xf5f6ec ||
+            tagColor == 0x96eb96 ||
+            tagColor == 0x93c8fc ||
+            tagColor == 0xe1a4fc ||
+            tagColor == 0xfed982 ||
+            tagColor == 0xfe6766 ||
+            tagColor == 0x01a8a9) {
+            gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, 1.0, 0.0), 1.0);
+            vertexColor.rgb = vec3(code ^ ivec3(1,2,3)) / 255.0 * sample_lightmap(Sampler2, UV2).rgb;
+            return;
+        }
+    }
     // Dedicated quality glyph: FE 61 pp, pp is the integer percentage.
     if (code.r == 254 && code.g == 97 && code.b <= 100 && ProjMat[3][3] >= 0.5) {
         ivec2 sizePx = textureSize(Sampler0, 0);

@@ -27,18 +27,50 @@ internal object HudText {
 
     fun plain(value: String) = ChatColor.stripColor(color(value)).orEmpty()
 
-    // Source pixel grids are rendered at half height. BitmapProvider adds one GUI pixel.
-    enum class Face(name: String, val cjk: Int) {
-        TITLE("12", 7), BODY("12", 7), VALUE("value", 7), POINTS("points", 7), DETAIL("aux", 6);
+    // Minecraft default font advances, including the inter-character gap.
+    private val vanilla = Key.key("minecraft:default")
 
-        val key = Key.key("erdavia:lore_$name")
+    enum class Face {
+        BODY, WEAPON_TITLE;
 
-        fun advance(cp: Int): Int = when (cp) {
-            32 -> 3
-            in 33..126 -> 4
-            in 0xE000..0xF8FF -> ItemModule.visuals.glyphWidth
-            else -> cjk
+        fun advance(cp: Int): Int {
+            val normal = when (cp) {
+                in 0xE000..0xF8FF -> ItemModule.visuals.glyphWidth
+                in 32..126 -> when (cp.toChar()) {
+                    '!', 39.toChar(), ',', '.', ':', ';', 'i', '|' -> 2
+                    96.toChar(), 'l' -> 3
+                    ' ', '"', '(', ')', '*', 'I', '[', ']', 't', '{', '}' -> 4
+                    '<', '>', 'f', 'k' -> 5
+                    '@', '~' -> 7
+                    else -> 6
+                }
+                else -> 9
+            }
+            return if (this == WEAPON_TITLE) normal + 1 else normal
         }
+    }
+
+    // Reserved near-colours in rendertype_text.vsh lift only these GUI glyphs one pixel.
+    // Preserve custom rarity colours, even when a client disables core shaders.
+    fun raised(rgb: Int): Int = when (rgb) {
+        0xffffff, 0x83dfb0, 0xf38b88, 0xa29fa5, 0xf4f4ef, 0x97e995, 0x92caff, 0xe0a6ff, 0xffdb81, 0xff6565, 0x00aaaa -> rgb xor 0x010203
+        else -> rgb
+    }
+
+    // Keep the entire line on one baseline when the rarity uses a custom colour.
+    fun weaponSubtitleMask(tint: Int): Int = when (tint) {
+        0xf4f4ef, 0x97e995, 0x92caff, 0xe0a6ff, 0xffdb81, 0xff6565, 0x00aaaa -> 0x030102
+        else -> 0
+    }
+
+    // Balance the header inset on both sides so the selected name stays centered.
+    fun title(value: String, rgb: Int, face: Face, padding: Int): Component {
+        val inset = shift(padding)
+        return Component.empty().decoration(TextDecoration.ITALIC, false)
+            .shadowColor(ShadowColor.none()).append(inset)
+            .append(Component.text(value, TextColor.color(if (face == Face.WEAPON_TITLE) raised(rgb) else rgb)).font(vanilla)
+                .decoration(TextDecoration.BOLD, face == Face.WEAPON_TITLE))
+            .append(inset)
     }
 
     fun width(value: String, face: Face = Face.BODY): Int {
@@ -83,18 +115,19 @@ internal object HudText {
             put(x, Component.text((0xE200 + index).toChar().toString(), TextColor.color(rgb)).font(font), advance)
         }
 
-        fun icon(x: Int, key: String) {
+        fun icon(x: Int, key: String, rgb: Int = 0xffffff) {
             val visuals = ItemModule.visuals
             val glyph = visuals.icons.getValue(if (key in visuals.icons) key else visuals.defaultIcon)
-            put(x, Component.text(glyph, TextColor.color(0xffffff)).font(smallIcons), 7)
+            put(x, Component.text(glyph, TextColor.color(rgb)).font(smallIcons), 7)
         }
 
         fun label(x: Int, value: String, rgb: Int = IVORY, face: Face = Face.BODY) {
             val message = legacy.deserialize(color(value)).colorIfAbsent(TextColor.color(rgb))
-            put(x, message.font(face.key), width(value, face))
+            val text = message.font(vanilla)
+            put(x, if (face == Face.WEAPON_TITLE) text.decorate(TextDecoration.BOLD) else text, width(value, face))
         }
 
-        fun right(value: String, rgb: Int, margin: Int = 0, face: Face = Face.VALUE) =
+        fun right(value: String, rgb: Int, margin: Int = 0, face: Face = Face.BODY) =
             label(maxOf(pen + 2, WIDTH - margin - width(value, face)), value, rgb, face)
 
         fun build(): Component = builder.build()

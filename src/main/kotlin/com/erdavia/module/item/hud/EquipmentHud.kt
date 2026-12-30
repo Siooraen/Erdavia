@@ -1,6 +1,7 @@
 package com.erdavia.module.item.hud
 
 import com.erdavia.module.item.*
+import com.erdavia.module.item.type.EquipmentCategory
 import com.erdavia.module.item.hud.HudText.Face
 import com.erdavia.module.item.hud.HudText.GOLD
 import com.erdavia.module.item.hud.HudText.GRAY
@@ -31,7 +32,7 @@ internal class EquipmentHud(
             .withIndex().associate { it.value to it.index }
         private val types = "bow spear sword wand dagger totem crossbow helmet chestplate leggings boots necklace bracelet ring".split(' ')
         private val tiers = listOf("common", "unique", "rare", "legendary", "epic", "peerless", "crafted")
-        private val advances = listOf(19, 19, 19, 18, 19, 19, 19, 18, 19, 17, 19, 18, 18, 18)
+        private val advances = listOf(20, 19, 19, 19, 20, 20, 19, 18, 19, 17, 19, 18, 18, 18)
         private val divider = row { art((WIDTH - 77) / 2, 43, 77) }
     }
 
@@ -54,21 +55,23 @@ internal class EquipmentHud(
     private val tier = tiers.indexOf(rarity.id.lowercase(Locale.ROOT))
     private val tint = ItemModule.hud.colors.getValue(rarity.id)
 
+    private val titleFace = if (gear.equipmentCategory == EquipmentCategory.WEAPON) Face.WEAPON_TITLE else Face.BODY
+    private val weapon = titleFace == Face.WEAPON_TITLE
+    private val inset = if (weapon) 24 else 21
     private val titles = ItemVisuals.wrap(
-        plain(local(gear.name)), ItemModule.visuals, WIDTH - 35, Face.TITLE::advance,
+        plain(local(gear.name)), ItemModule.visuals, WIDTH - 2 * inset, titleFace::advance,
     )
 
-    private fun header() = row {
-        if (kind >= 0) art(0, kind, advances[kind])
-        label(21, titles.first(), tint, Face.TITLE)
-        if (tier >= 0) art(WIDTH - 10, 16 + tier, 10)
-    }
-
+    // Only Lore contains sprites. The selected-item overlay reuses the name.
     private fun subheader() = row {
+        if (kind >= 0) art(if (weapon) 1 else 0, kind, advances[kind])
         val name = plain(local(rarity.displayName))
-        label(21, name, tint)
-        label(21 + width(name), " / ", GRAY)
-        label(21 + width(name) + width(" / "), LanguageModule.text(id, "item.equipment-types.${gear.equipmentType.id}"))
+        val type = LanguageModule.text(id, "item.equipment-types.${gear.equipmentType.id}")
+        val mask = if (weapon) HudText.weaponSubtitleMask(tint) else 0
+        label(inset, name, tint xor mask)
+        label(inset + width(name), " / ", GRAY xor mask)
+        label(inset + width(name) + width(" / "), type, IVORY xor mask)
+        if (tier >= 0 && inset + width(name + " / " + type) <= WIDTH - 12) art(WIDTH - 10, 16 + tier, 10)
     }
 
     private fun baseRows() = buildList {
@@ -91,7 +94,7 @@ internal class EquipmentHud(
             add(row {
                 icon(0, key)
                 label(9, title)
-                label(12 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN, Face.VALUE)
+                label(12 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN, Face.BODY)
             })
         }
     }
@@ -100,33 +103,37 @@ internal class EquipmentHud(
         val player = PlayerModule[id]
         val req = gear.requirements
         val order = ItemModule.hud.skills
-        add(row {
-            order.forEachIndexed { index, skill ->
-                val dim = (req.skillPoints[skill] ?: 0) == 0
-                art(5 + 26 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 15)
-            }
-        })
-        add(Component.empty())
-        add(row {
-            order.forEachIndexed { index, skill ->
-                val points = req.skillPoints[skill] ?: 0
-                val ok = (player?.skillPoints(skill) ?: 0) >= points
-                val value = points.toString()
-                val x = 12 + 26 * index - (8 + width(value, Face.POINTS)) / 2
-                if (points == 0) art(x, 42, 7) else icon(x, if (ok) "met" else "unmet")
-                label(x + 8, value, when { points == 0 -> GRAY; ok -> GREEN; else -> RED }, Face.POINTS)
-            }
-        })
+        if (order.any { (req.skillPoints[it] ?: 0) != 0 }) {
+            add(row {
+                order.forEachIndexed { index, skill ->
+                    val dim = (req.skillPoints[skill] ?: 0) == 0
+                    art(5 + 26 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 15)
+                }
+            })
+            add(Component.empty())
+            add(row {
+                order.forEachIndexed { index, skill ->
+                    val points = req.skillPoints[skill] ?: 0
+                    val ok = (player?.skillPoints(skill) ?: 0) >= points
+                    val value = points.toString()
+                    val tint = when { points == 0 -> GRAY; ok -> GREEN; else -> RED }
+                    val offset = 8
+                    val x = 12 + 26 * index - (offset + width(value, Face.BODY)) / 2
+                    if (points == 0) art(x, 42, 7, HudText.raised(0xffffff)) else icon(x, if (ok) "met" else "unmet", HudText.raised(0xffffff))
+                    label(x + offset, value, HudText.raised(tint))
+                }
+            })
+        }
         fun condition(title: String, value: String, ok: Boolean) {
             val caption = message(title)
             val tint = if (ok) IVORY else RED
-            val fits = 14 + width(caption) + width(value, Face.VALUE) <= WIDTH
+            val fits = 14 + width(caption) + width(value, Face.BODY) <= WIDTH
             add(row {
                 icon(0, if (ok) "met" else "unmet")
                 label(9, caption, 0xCDC8C1)
                 if (fits) right(value, tint)
             })
-            if (!fits) ItemVisuals.wrap(value, ItemModule.visuals, WIDTH - 9, Face.VALUE::advance)
+            if (!fits) ItemVisuals.wrap(value, ItemModule.visuals, WIDTH - 9, Face.BODY::advance)
                 .forEach { add(row { right(it, tint) }) }
         }
         if (req.classes.isNotEmpty()) {
@@ -138,7 +145,7 @@ internal class EquipmentHud(
         if (req.level > 0) condition("level", req.level.toString(), (player?.level ?: 0) >= req.level)
         gear.quest?.let { condition("quest", plain(local(it.name)), viewer.hasPermission(it.permission)) }
         for ((skill, points) in req.skillPoints) {
-            if (skill !in order) add(row {
+            if (skill !in order && points != 0) add(row {
                 val ok = (player?.skillPoints(skill) ?: 0) >= points
                 icon(0, if (ok) "met" else "unmet")
                 label(9, settings.requirements.skills[skill]?.displayName?.let(::local) ?: skill)
@@ -152,13 +159,14 @@ internal class EquipmentHud(
             val title = plain(local(stat.definition.displayName))
             val roll = if (stat.range.fixed) message("fixed") else "${ItemRoller.percentage(stat)}%"
             val value = ItemLoreRenderer.displayStatValue(stat)
-            val gap = maxOf(28, width(value, Face.VALUE) + 3)
-            val fits = width(title) + 3 + width(roll, Face.DETAIL) + gap <= WIDTH
+            val gap = maxOf(34, width(value, Face.BODY) + 3)
+
+            val fits = width(title) + 3 + width(roll) + gap <= WIDTH
             if (!fits) ItemVisuals.wrap(title, ItemModule.visuals, WIDTH, Face.BODY::advance)
                 .forEach { add(row { label(0, it) }) }
             add(row {
                 if (fits) label(0, title)
-                right(roll, GRAY, gap, Face.DETAIL)
+                right(roll, GRAY, gap)
                 right(value, IVORY)
             })
         }
@@ -196,14 +204,14 @@ internal class EquipmentHud(
     fun apply(meta: ItemMeta) {
         val page = ItemPageState.current(viewer, data, pageCount)
         val lines = mutableListOf<Component>()
-        titles.drop(1).forEach { name -> lines += row { label(21, name, tint, Face.TITLE) } }
+        titles.drop(1).forEach { name -> lines += row { label(inset, name, tint, titleFace) } }
         lines += subheader()
         if (page < primary.size) lines += primary[page] else {
             lines += row { icon(0, "recipe"); label(9, message("description"), GOLD) }
             details[page - primary.size].forEach { line -> lines += row { label(0, line) } }
         }
         if (pageCount > 1 || data.rerolls != null) lines += row {
-            data.rerolls?.let { label(0, LanguageModule.text(id, "item.hud.rerolls", "amount" to it), GRAY, Face.DETAIL) }
+            data.rerolls?.let { label(0, LanguageModule.text(id, "item.hud.rerolls", "amount" to it), GRAY, Face.BODY) }
             if (pageCount > 1) {
                 val dots = minOf(pageCount, 7)
                 val first = (page - dots / 2).coerceIn(0, pageCount - dots)
@@ -215,7 +223,7 @@ internal class EquipmentHud(
         }
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE)
         ItemModule.visuals.themes[rarity.id]?.let { meta.setTooltipStyle(it) }
-        meta.displayName(header())
+        meta.displayName(HudText.title(titles.first(), tint, titleFace, inset))
         meta.lore(lines)
     }
 }

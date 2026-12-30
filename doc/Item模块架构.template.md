@@ -4,7 +4,7 @@
 
 六档品质依次为 COMMON 普通（白）、UNIQUE 独特（绿）、RARE 稀有（蓝）、EPIC 史诗（紫）、LEGENDARY 传说（金）和 PEERLESS 无双（红）。无双使用方形红宝石、金翼边框和王冠旗帜。CRAFTED 自制保持独立。旧服需同步 item.yml、item-visuals.yml、两种语言的 item/display.yml 和 item/definitions.yml，以及 items/equipment 和 items/material 内的示例与自定义品质。最高品质使用 rarity: PEERLESS，示例 ID 为 visuals_peerless。请同步更新资源包并停用旧预览包。没有自动迁移。
 
-装备内容目标宽度为 128 GUI 像素。九宫格贴图左右各保留 6 像素、上下各保留 1 像素透明区，让可见边框与光标分开。装备图标高 18 像素，属性图标高 14 像素，列中心距 26 像素。五项技能需求始终展示，零值使用灰色。技能数字上移一像素，页脚用高亮圆点标明当前页，超过七页时窗口随当前页移动。F 键帽与页脚文字对齐。标题和正文使用缝合像素 12px 字模，辅助信息使用 10px 字模。数字保留缝合像素的加粗样式，按半高显示，缺字回退到更大字模或原版字体。分隔线在同一页的相邻分组间居中显示。请配套更新插件与资源包。所有 PNG 位于资源包的 assets/erdavia/textures 下。font/equipment 按 types、rarity、requirements、pagination 分类，font/inline 用于普通文本，font/relic 用于演示物品，font/map 用于地图。gui/sprites/tooltip 存放九宫格背景和边框。
+装备内容目标宽度为 128 GUI 像素。九宫格贴图左右各保留 6 像素、上下各保留 1 像素透明区，让可见边框与光标分开。武器图标为 20×20 像素，斜向武器越过 16×16 菱形底板，其他装备图标高 18 像素，属性图标高 14 像素，列中心距 26 像素。五项属性点需求均为零或未配置时，跳过图标、占位空行和数值行。任一项非零时展示全部五项，零值使用灰色。分页按实际渲染行数计算。非零技能需求与职业、等级需求均使用 lore_icons 的 met 和 unmet 图标，技能数字与词条均使用原版字体，页脚用白色标记当前页、黑芯灰边标记其他页，超过七页时窗口随当前页移动。F 键帽与页脚文字对齐。装备使用原版字体，仅武器名称加粗。类型图标和旗帜随 Lore 发送，快捷栏仅展示居中的名称。分隔线在同一页的相邻分组间居中显示。HudText.raised 与文字顶点着色器通过保留色将默认武器标题及属性点数行上移 1 像素。默认武器稀有度、斜杠和类型通过 weaponSubtitleMask 同步上移 2 像素，图标和旗帜位置不变。自定义色保持原位，其他界面应避开着色器列出的保留色。请配套更新插件与资源包。所有 PNG 位于资源包的 assets/erdavia/textures 下。font/equipment 按 types、rarity、requirements、pagination 分类，font/inline 用于普通文本，font/relic 用于演示物品，font/map 用于地图。gui/sprites/tooltip 存放九宫格背景和边框。
 
 ItemModule 从 `item-hud.yml` 加载装备卡片设置。ItemViewRenderer 解析普通物品或 CraftModule 生成的装备，仅对匹配模板且已鉴定或无需鉴定的装备启用 EquipmentHud。材料、未鉴定装备和未选中的模板保留原有 ItemLoreRenderer 逻辑。物品栏发包时只修改客户端副本。实际翻页和页数计算使用相同渲染规则。
 

@@ -1,6 +1,6 @@
 # Erdavia Currency 与 TradeMarket 模块架构
 
-> 对应插件版本：`1.7.6`
+> 对应插件版本：`1.8.2`
 > 本文件由 Gradle 自动生成，源文件为 `doc/TradeMarket模块架构.template.md`。
 
 ## 1. 数据归属
