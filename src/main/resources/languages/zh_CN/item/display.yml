@@ -30,11 +30,11 @@ item:
     ARMOR: "装备"
     ACCESSORY: "饰品"
   rarities:
-    COMMON: "&f普通"
-    UNIQUE: "&b独特"
-    FABLED: "&c史诗"
-    RARE: "&9稀有"
-    LEGENDARY: "&6传说"
+    COMMON: "&x&f&4&f&4&e&f普通"
+    UNIQUE: "&x&9&7&e&9&9&5独特"
+    RARE: "&x&9&2&c&a&f&f稀有"
+    FABLED: "&x&e&0&a&6&f&f史诗"
+    LEGENDARY: "&x&f&f&d&b&8&1传说"
     MYTHIC: "&5神话"
     CRAFTED: "&3自制"
   stats:

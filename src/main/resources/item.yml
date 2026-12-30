@@ -250,19 +250,19 @@ display:
 rarities:
   COMMON:
     display-name: "@lang:item.rarities.COMMON"
-    color: "&f"
+    color: "&x&f&4&f&4&e&f"
   UNIQUE:
     display-name: "@lang:item.rarities.UNIQUE"
-    color: "&b"
-  FABLED:
-    display-name: "@lang:item.rarities.FABLED"
-    color: "&c"
+    color: "&x&9&7&e&9&9&5"
   RARE:
     display-name: "@lang:item.rarities.RARE"
-    color: "&9"
+    color: "&x&9&2&c&a&f&f"
+  FABLED:
+    display-name: "@lang:item.rarities.FABLED"
+    color: "&x&e&0&a&6&f&f"
   LEGENDARY:
     display-name: "@lang:item.rarities.LEGENDARY"
-    color: "&6"
+    color: "&x&f&f&d&b&8&1"
   MYTHIC:
     display-name: "@lang:item.rarities.MYTHIC"
     color: "&5"
