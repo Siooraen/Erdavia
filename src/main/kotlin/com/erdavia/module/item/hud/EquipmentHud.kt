@@ -29,7 +29,7 @@ internal class EquipmentHud(
         val skills = listOf("AGILITY", "STRENGTH", "VITALITY", "INTELLIGENCE", "DEXTERITY")
             .withIndex().associate { it.value to it.index }
         private val types = "bow spear sword wand dagger totem crossbow helmet chestplate leggings boots necklace bracelet ring".split(' ')
-        private val tiers = listOf("common", "unique", "rare", "legendary", "fabled", "mythic", "crafted")
+        private val tiers = listOf("common", "unique", "rare", "legendary", "epic", "mythic", "crafted")
         private val advances = listOf(33, 33, 33, 31, 33, 33, 33, 31, 33, 29, 33, 31, 31, 31)
         private val divider = row { art(23, 43, 124) }
     }

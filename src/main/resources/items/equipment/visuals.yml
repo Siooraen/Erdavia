@@ -74,11 +74,11 @@ items:
       mana_cost: { fixed: false, min: -20, max: -5 }
       walk_speed: { fixed: false, min: -8, max: 6 }
 
-  visuals_fabled:
-    name: "@lang:item-visuals.examples.fabled"
+  visuals_epic:
+    name: "@lang:item-visuals.examples.epic"
     description: ["@lang:item-visuals.examples.lore"]
     material: PAPER
-    rarity: FABLED
+    rarity: EPIC
     custom-model-data: 31004
     generate-uuid: true
     equipment:

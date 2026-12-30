@@ -257,8 +257,8 @@ rarities:
   RARE:
     display-name: "@lang:item.rarities.RARE"
     color: "&x&9&2&c&a&f&f"
-  FABLED:
-    display-name: "@lang:item.rarities.FABLED"
+  EPIC:
+    display-name: "@lang:item.rarities.EPIC"
     color: "&x&e&0&a&6&f&f"
   LEGENDARY:
     display-name: "@lang:item.rarities.LEGENDARY"

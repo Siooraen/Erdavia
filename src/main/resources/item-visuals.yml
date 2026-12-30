@@ -5,7 +5,7 @@ themes:
   UNIQUE: erdavia:unique
   RARE: erdavia:rare
   LEGENDARY: erdavia:legendary
-  FABLED: erdavia:fabled
+  EPIC: erdavia:epic
   MYTHIC: erdavia:mythic
   CRAFTED: erdavia:crafted
 layout:
@@ -164,7 +164,7 @@ icons:
   rarity-unique: 
   rarity-rare: 
   rarity-legendary: 
-  rarity-fabled: 
+  rarity-epic: 
   rarity-mythic: 
   rarity-crafted: 
   class: 
@@ -235,7 +235,7 @@ text-fallbacks:
   rarity-unique: ''
   rarity-rare: ''
   rarity-legendary: ''
-  rarity-fabled: ''
+  rarity-epic: ''
   rarity-mythic: ''
   rarity-crafted: ''
   class: ''

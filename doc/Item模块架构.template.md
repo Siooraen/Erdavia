@@ -2,7 +2,7 @@
 
 ## 装备 HUD
 
-1.7.2 的五套阶梯式边框分别为 COMMON 普通（白）、UNIQUE 独特（绿）、RARE 稀有（蓝）、FABLED 史诗（紫）、LEGENDARY 传说（金）。原物品 ID 保持不变。旧服仅需同步 item.yml 的 rarities 对应五项和 languages/<语言>/item/display.yml 的 item.rarities 对应五项，再启用配套 ZIP。MYTHIC 与 CRAFTED 保留原样。
+1.7.3 的五套阶梯式边框分别为 COMMON 普通（白）、UNIQUE 独特（绿）、RARE 稀有（蓝）、EPIC 史诗（紫）、LEGENDARY 传说（金）。旧服需同步 item.yml、item-visuals.yml、两种语言的 item/display.yml 和 item/definitions.yml，并把自定义物品的史诗品质设为 EPIC。示例物品 ID 改为 visuals_epic。请同步更新 items/equipment/visuals.yml 和资源包，旧示例不自动迁移。MYTHIC 与 CRAFTED 保留原样。
 
 属性需求图标以 18 × 18 GUI 像素显示，源图为 36 × 36。五列中心距 34 像素，数字行和状态标记位置固定。请配套更新插件与资源包。所有 PNG 位于资源包的 assets/erdavia/textures 下。font/equipment 按 types、rarity、requirements、pagination 分类，font/inline 用于普通文本，font/relic 用于演示物品，font/map 用于地图。gui/sprites/tooltip 存放九宫格背景和边框。
 

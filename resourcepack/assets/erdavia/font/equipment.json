@@ -164,7 +164,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/rarity/fabled.png",
+      "file": "erdavia:font/equipment/rarity/epic.png",
       "height": 17,
       "ascent": 7,
       "chars": [

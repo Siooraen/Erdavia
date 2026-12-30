@@ -1,4 +1,4 @@
-# Erdavia Map 模块（1.7.2）
+# Erdavia Map 模块（1.7.3）
 
 ## 安装与操作
 

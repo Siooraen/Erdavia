@@ -33,7 +33,7 @@ item:
     COMMON: "&x&f&4&f&4&e&fCommon"
     UNIQUE: "&x&9&7&e&9&9&5Unique"
     RARE: "&x&9&2&c&a&f&fRare"
-    FABLED: "&x&e&0&a&6&f&fEpic"
+    EPIC: "&x&e&0&a&6&f&fEpic"
     LEGENDARY: "&x&f&f&d&b&8&1Legendary"
     MYTHIC: "&5Mythic"
     CRAFTED: "&3Crafted"
