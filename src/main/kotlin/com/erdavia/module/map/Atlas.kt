@@ -72,8 +72,8 @@ internal class Atlas(private val root: Path) {
         }
     }
     private val tiles = LinkedHashMap<Path,Tile>(128,0.75f,true)
-    private val font = Key.key("ehud:map")
-    private val spacing = Key.key("ehud:offset")
+    private val font = Key.key("erdavia:map")
+    private val spacing = Key.key("erdavia:offset")
     private fun shift(distance: Int): Component = Component.text(buildString {
         val base = if (distance < 0) 0xF200 else 0xF210
         for (bit in 0..8) if (kotlin.math.abs(distance) and (1 shl bit) != 0) append((base + bit).toChar())

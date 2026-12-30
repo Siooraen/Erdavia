@@ -1,0 +1,61 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/skills/agility.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/skills/strength.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/skills/vitality.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/skills/intelligence.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/skills/dexterity.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/stat_icons.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\u0000\u0000\u0000\u0000\u0000",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

@@ -98,7 +98,7 @@ internal class EquipmentHud(
         add(row {
             order.forEachIndexed { index, skill ->
                 val dim = (req.skillPoints[skill] ?: 0) == 0
-                art(5 + 34 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 23)
+                art(7 + 34 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 19)
             }
         })
         add(Component.empty())

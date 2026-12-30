@@ -19,8 +19,8 @@ import org.bukkit.inventory.ItemStack
 /** The art font uses 1:1 bitmaps. Its last column is marked, so advance = width + 1. */
 internal object RelicSample {
     private val textFont = Key.key("minecraft:default")
-    private val art = Key.key("ehud:art")
-    private val offset = Key.key("ehud:offset")
+    private val art = Key.key("erdavia:relic")
+    private val offset = Key.key("erdavia:offset")
     private const val GOLD = 0xF4CB7A
     private const val IVORY = 0xEBE7D5
     private val icons = listOf("blade","staff","attack","flame","star","drop","line")
@@ -65,7 +65,7 @@ internal object RelicSample {
         fun field(k: String) = resolve(c.requiredString("$root.$k"))
         val item = ItemStack(Material.valueOf(field("material")))
         val meta = requireNotNull(item.itemMeta)
-        meta.setTooltipStyle(NamespacedKey("ehud", "relic"))
+        meta.setTooltipStyle(NamespacedKey("erdavia", "relic"))
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
         meta.displayName(move(32).append(label(field("name"), GOLD)))
         val q = c.getInt("$root.quality", -1).also { require(it in 0..100) }

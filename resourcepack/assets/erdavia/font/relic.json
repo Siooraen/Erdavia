@@ -1,0 +1,224 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/blade.png",
+      "height": 27,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/staff.png",
+      "height": 27,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/attack.png",
+      "height": 11,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/flame.png",
+      "height": 11,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/star.png",
+      "height": 11,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/drop.png",
+      "height": 11,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/divider.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/zero.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/one.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/two.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/three.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/four.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/five.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/six.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/seven.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/eight.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/nine.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/plus.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/minus.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/percent.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/slash.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/s.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/period.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/relic/numbers/comma.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

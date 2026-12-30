@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/bow.png",
+      "file": "erdavia:font/equipment/types/bow.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -11,7 +11,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/spear.png",
+      "file": "erdavia:font/equipment/types/spear.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -20,7 +20,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/sword.png",
+      "file": "erdavia:font/equipment/types/sword.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -29,7 +29,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/wand.png",
+      "file": "erdavia:font/equipment/types/wand.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -38,7 +38,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/dagger.png",
+      "file": "erdavia:font/equipment/types/dagger.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -47,7 +47,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/totem.png",
+      "file": "erdavia:font/equipment/types/totem.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -56,7 +56,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/crossbow.png",
+      "file": "erdavia:font/equipment/types/crossbow.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -65,7 +65,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/helmet.png",
+      "file": "erdavia:font/equipment/types/helmet.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -74,7 +74,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/chestplate.png",
+      "file": "erdavia:font/equipment/types/chestplate.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -83,7 +83,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/leggings.png",
+      "file": "erdavia:font/equipment/types/leggings.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -92,7 +92,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/boots.png",
+      "file": "erdavia:font/equipment/types/boots.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -101,7 +101,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/necklace.png",
+      "file": "erdavia:font/equipment/types/necklace.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -110,7 +110,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/bracelet.png",
+      "file": "erdavia:font/equipment/types/bracelet.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -119,7 +119,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/ring.png",
+      "file": "erdavia:font/equipment/types/ring.png",
       "height": 32,
       "ascent": 7,
       "chars": [
@@ -128,7 +128,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_common.png",
+      "file": "erdavia:font/equipment/rarity/common.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -137,7 +137,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_unique.png",
+      "file": "erdavia:font/equipment/rarity/unique.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -146,7 +146,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_rare.png",
+      "file": "erdavia:font/equipment/rarity/rare.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -155,7 +155,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_legendary.png",
+      "file": "erdavia:font/equipment/rarity/legendary.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -164,7 +164,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_fabled.png",
+      "file": "erdavia:font/equipment/rarity/fabled.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -173,7 +173,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_mythic.png",
+      "file": "erdavia:font/equipment/rarity/mythic.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -182,7 +182,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/folio/pennant_crafted.png",
+      "file": "erdavia:font/equipment/rarity/crafted.png",
       "height": 17,
       "ascent": 7,
       "chars": [
@@ -191,97 +191,97 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/agility.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/agility.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/agility_dim.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/agility_dim.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/strength.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/strength.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/strength_dim.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/strength_dim.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/vitality.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/vitality.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/vitality_dim.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/vitality_dim.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/intelligence.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/intelligence.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/intelligence_dim.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/intelligence_dim.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/dexterity.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/dexterity.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/dexterity_dim.png",
-      "height": 22,
-      "ascent": 10,
+      "file": "erdavia:font/equipment/requirements/dexterity_dim.png",
+      "height": 18,
+      "ascent": 8,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/zero.png",
+      "file": "erdavia:font/equipment/requirements/no_requirement.png",
       "height": 8,
       "ascent": 7,
       "chars": [
@@ -299,7 +299,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/key_f.png",
+      "file": "erdavia:font/equipment/pagination/key_f.png",
       "height": 10,
       "ascent": 8,
       "chars": [
@@ -308,7 +308,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/active.png",
+      "file": "erdavia:font/equipment/pagination/page_active.png",
       "height": 5,
       "ascent": 5,
       "chars": [
@@ -317,7 +317,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/inactive.png",
+      "file": "erdavia:font/equipment/pagination/page_inactive.png",
       "height": 5,
       "ascent": 5,
       "chars": [

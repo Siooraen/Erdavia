@@ -1,6 +1,6 @@
 # Friend 模块架构
 
-> 当前版本：`1.7.0`
+> 当前版本：`1.7.1`
 
 Friend 模块把好友关系绑定到账号 UUID，而不是 Player Profile。核心状态由 `FriendPair`、`FriendRequest` 和 `FriendSnapshot` 表示，`FriendPair` 对 UUID 做字典序规范化，因此一条双向关系只能存在一次。
 

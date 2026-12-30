@@ -19,7 +19,7 @@ internal object HudText {
     const val GREEN = 0x83DFB0
     const val RED = 0xF38B88
     private val font = Key.key("erdavia:equipment")
-    private val spacing = Key.key("ehud:offset")
+    private val spacing = Key.key("erdavia:offset")
     private val meter = Key.key("erdavia:quality")
     private val legacy = LegacyComponentSerializer.legacySection()
 
