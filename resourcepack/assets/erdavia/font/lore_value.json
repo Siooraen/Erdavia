@@ -1,0 +1,17 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/lore/numbers_12.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "0123456789+-%"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "erdavia:lore_12"
+    }
+  ]
+}

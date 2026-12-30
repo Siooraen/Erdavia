@@ -28,14 +28,14 @@ internal object HudText {
     fun plain(value: String) = ChatColor.stripColor(color(value)).orEmpty()
 
     // Source pixel grids are rendered at half height. BitmapProvider adds one GUI pixel.
-    enum class Face(size: Int, val latin: Int, val cjk: Int) {
-        TITLE(12, 4, 7), BODY(10, 4, 6), DETAIL(8, 3, 6);
+    enum class Face(name: String, val cjk: Int) {
+        TITLE("12", 7), BODY("12", 7), VALUE("value", 7), POINTS("points", 7), DETAIL("aux", 6);
 
-        val key = Key.key("erdavia:lore_$size")
+        val key = Key.key("erdavia:lore_$name")
 
         fun advance(cp: Int): Int = when (cp) {
-            32 -> if (this == DETAIL) 2 else 3
-            in 33..126 -> latin
+            32 -> 3
+            in 33..126 -> 4
             in 0xE000..0xF8FF -> ItemModule.visuals.glyphWidth
             else -> cjk
         }
@@ -66,6 +66,8 @@ internal object HudText {
         }
     }).font(spacing)
 
+    private val smallIcons = Key.key("erdavia:lore_icons")
+
     class Row {
         private val builder = Component.text().decoration(TextDecoration.ITALIC, false).shadowColor(ShadowColor.none())
         private var pen = 0
@@ -84,7 +86,7 @@ internal object HudText {
         fun icon(x: Int, key: String) {
             val visuals = ItemModule.visuals
             val glyph = visuals.icons.getValue(if (key in visuals.icons) key else visuals.defaultIcon)
-            put(x, Component.text(glyph, TextColor.color(0xffffff)), visuals.glyphWidth)
+            put(x, Component.text(glyph, TextColor.color(0xffffff)).font(smallIcons), 7)
         }
 
         fun label(x: Int, value: String, rgb: Int = IVORY, face: Face = Face.BODY) {
@@ -92,7 +94,7 @@ internal object HudText {
             put(x, message.font(face.key), width(value, face))
         }
 
-        fun right(value: String, rgb: Int, margin: Int = 0, face: Face = Face.BODY) =
+        fun right(value: String, rgb: Int, margin: Int = 0, face: Face = Face.VALUE) =
             label(maxOf(pen + 2, WIDTH - margin - width(value, face)), value, rgb, face)
 
         fun build(): Component = builder.build()

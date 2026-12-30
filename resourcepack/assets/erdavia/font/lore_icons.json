@@ -1,0 +1,20 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/inline/stat_icons.png",
+      "height": 6,
+      "ascent": 6,
+      "chars": [
+        "\u0000\u0000\u0000\u0000\u0000",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

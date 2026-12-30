@@ -193,7 +193,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/agility.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -202,7 +202,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/agility_dim.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -211,7 +211,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/strength.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -220,7 +220,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/strength_dim.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -229,7 +229,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/vitality.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -238,7 +238,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/vitality_dim.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -247,7 +247,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/intelligence.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -256,7 +256,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/intelligence_dim.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -265,7 +265,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/dexterity.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -274,7 +274,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/dexterity_dim.png",
       "height": 14,
-      "ascent": 6,
+      "ascent": 7,
       "chars": [
         ""
       ]
@@ -282,8 +282,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/requirements/no_requirement.png",
-      "height": 8,
-      "ascent": 7,
+      "height": 6,
+      "ascent": 6,
       "chars": [
         ""
       ]
@@ -300,8 +300,8 @@
     {
       "type": "bitmap",
       "file": "erdavia:font/equipment/pagination/key_f.png",
-      "height": 8,
-      "ascent": 7,
+      "height": 6,
+      "ascent": 4,
       "chars": [
         ""
       ]
@@ -310,7 +310,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/pagination/page_active.png",
       "height": 5,
-      "ascent": 5,
+      "ascent": 4,
       "chars": [
         ""
       ]
@@ -319,7 +319,7 @@
       "type": "bitmap",
       "file": "erdavia:font/equipment/pagination/page_inactive.png",
       "height": 5,
-      "ascent": 5,
+      "ascent": 4,
       "chars": [
         ""
       ]

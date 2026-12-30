@@ -78,8 +78,8 @@ internal class EquipmentHud(
             add(row {
                 icon(0, "attack-speed")
                 val title = message("speed")
-                label(11, title)
-                label(15 + width(title), value, GOLD)
+                label(9, title)
+                label(12 + width(title), value, GOLD)
             })
         }
         val byId = gear.baseStats.associateBy { it.statId }
@@ -90,8 +90,8 @@ internal class EquipmentHud(
                 else "${base.value.toInt()}-${base.maximum.toInt()}"
             add(row {
                 icon(0, key)
-                label(11, title)
-                label(15 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN)
+                label(9, title)
+                label(12 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN, Face.VALUE)
             })
         }
     }
@@ -100,35 +100,33 @@ internal class EquipmentHud(
         val player = PlayerModule[id]
         val req = gear.requirements
         val order = ItemModule.hud.skills
-        if (order.any { (req.skillPoints[it] ?: 0) > 0 }) {
-            add(row {
-                order.forEachIndexed { index, skill ->
-                    val dim = (req.skillPoints[skill] ?: 0) == 0
-                    art(5 + 26 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 15)
-                }
-            })
-            add(Component.empty())
-            add(row {
-                order.forEachIndexed { index, skill ->
-                    val points = req.skillPoints[skill] ?: 0
-                    val ok = (player?.skillPoints(skill) ?: 0) >= points
-                    val value = points.toString()
-                    val x = 12 + 26 * index - (10 + width(value)) / 2
-                    if (points == 0) art(x, 42, 9) else icon(x, if (ok) "met" else "unmet")
-                    label(x + 11, value, when { points == 0 -> GRAY; ok -> GREEN; else -> RED })
-                }
-            })
-        }
+        add(row {
+            order.forEachIndexed { index, skill ->
+                val dim = (req.skillPoints[skill] ?: 0) == 0
+                art(5 + 26 * index, 32 + skills.getValue(skill) + (if (dim) 5 else 0), 15)
+            }
+        })
+        add(Component.empty())
+        add(row {
+            order.forEachIndexed { index, skill ->
+                val points = req.skillPoints[skill] ?: 0
+                val ok = (player?.skillPoints(skill) ?: 0) >= points
+                val value = points.toString()
+                val x = 12 + 26 * index - (8 + width(value, Face.POINTS)) / 2
+                if (points == 0) art(x, 42, 7) else icon(x, if (ok) "met" else "unmet")
+                label(x + 8, value, when { points == 0 -> GRAY; ok -> GREEN; else -> RED }, Face.POINTS)
+            }
+        })
         fun condition(title: String, value: String, ok: Boolean) {
             val caption = message(title)
             val tint = if (ok) IVORY else RED
-            val fits = 14 + width(caption) + width(value) <= WIDTH
+            val fits = 14 + width(caption) + width(value, Face.VALUE) <= WIDTH
             add(row {
                 icon(0, if (ok) "met" else "unmet")
-                label(11, caption, 0xCDC8C1)
+                label(9, caption, 0xCDC8C1)
                 if (fits) right(value, tint)
             })
-            if (!fits) ItemVisuals.wrap(value, ItemModule.visuals, WIDTH - 11, Face.BODY::advance)
+            if (!fits) ItemVisuals.wrap(value, ItemModule.visuals, WIDTH - 9, Face.VALUE::advance)
                 .forEach { add(row { right(it, tint) }) }
         }
         if (req.classes.isNotEmpty()) {
@@ -143,7 +141,7 @@ internal class EquipmentHud(
             if (skill !in order) add(row {
                 val ok = (player?.skillPoints(skill) ?: 0) >= points
                 icon(0, if (ok) "met" else "unmet")
-                label(11, settings.requirements.skills[skill]?.displayName?.let(::local) ?: skill)
+                label(9, settings.requirements.skills[skill]?.displayName?.let(::local) ?: skill)
                 right(points.toString(), if (ok) GREEN else RED)
             })
         }
@@ -154,7 +152,7 @@ internal class EquipmentHud(
             val title = plain(local(stat.definition.displayName))
             val roll = if (stat.range.fixed) message("fixed") else "${ItemRoller.percentage(stat)}%"
             val value = ItemLoreRenderer.displayStatValue(stat)
-            val gap = maxOf(28, width(value) + 4)
+            val gap = maxOf(28, width(value, Face.VALUE) + 3)
             val fits = width(title) + 3 + width(roll, Face.DETAIL) + gap <= WIDTH
             if (!fits) ItemVisuals.wrap(title, ItemModule.visuals, WIDTH, Face.BODY::advance)
                 .forEach { add(row { label(0, it) }) }
@@ -201,15 +199,18 @@ internal class EquipmentHud(
         titles.drop(1).forEach { name -> lines += row { label(21, name, tint, Face.TITLE) } }
         lines += subheader()
         if (page < primary.size) lines += primary[page] else {
-            lines += row { icon(0, "recipe"); label(11, message("description"), GOLD) }
+            lines += row { icon(0, "recipe"); label(9, message("description"), GOLD) }
             details[page - primary.size].forEach { line -> lines += row { label(0, line) } }
         }
         if (pageCount > 1 || data.rerolls != null) lines += row {
             data.rerolls?.let { label(0, LanguageModule.text(id, "item.hud.rerolls", "amount" to it), GRAY, Face.DETAIL) }
             if (pageCount > 1) {
-                if (pageCount <= 4) repeat(pageCount) { art(WIDTH - 35 - (pageCount - it) * 7, if (page == it) 45 else 46, 6) }
-                right("${page + 1} / $pageCount", tint, 12, Face.DETAIL)
-                art(WIDTH - 8, 44, 8)
+                val dots = minOf(pageCount, 7)
+                val first = (page - dots / 2).coerceIn(0, pageCount - dots)
+                repeat(dots) { index ->
+                    art(WIDTH - 9 - (dots - index) * 7, if (first + index == page) 45 else 46, 6)
+                }
+                art(WIDTH - 7, 44, 7)
             }
         }
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE)
