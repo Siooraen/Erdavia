@@ -69,7 +69,7 @@ items:
     description: ["@lang:item.catalog.material-lore"]
     display-template: default
     material: HEART_OF_THE_SEA
-    rarity: MYTHIC
+    rarity: PEERLESS
     custom-model-data: 12005
     generate-uuid: true
     requirements:

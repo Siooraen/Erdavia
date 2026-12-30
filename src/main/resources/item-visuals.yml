@@ -6,7 +6,7 @@ themes:
   RARE: erdavia:rare
   LEGENDARY: erdavia:legendary
   EPIC: erdavia:epic
-  MYTHIC: erdavia:mythic
+  PEERLESS: erdavia:peerless
   CRAFTED: erdavia:crafted
 layout:
   maximum-width: 240
@@ -165,7 +165,7 @@ icons:
   rarity-rare: 
   rarity-legendary: 
   rarity-epic: 
-  rarity-mythic: 
+  rarity-peerless: 
   rarity-crafted: 
   class: 
   bow: 
@@ -236,7 +236,7 @@ text-fallbacks:
   rarity-rare: ''
   rarity-legendary: ''
   rarity-epic: ''
-  rarity-mythic: ''
+  rarity-peerless: ''
   rarity-crafted: ''
   class: ''
   bow: ''

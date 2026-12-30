@@ -98,11 +98,11 @@ items:
       mana_cost: { fixed: false, min: -20, max: -5 }
       walk_speed: { fixed: false, min: -8, max: 6 }
 
-  visuals_mythic:
-    name: "@lang:item-visuals.examples.mythic"
+  visuals_peerless:
+    name: "@lang:item-visuals.examples.peerless"
     description: ["@lang:item-visuals.examples.lore", "@lang:item-visuals.examples.lore", "@lang:item-visuals.examples.lore"]
     material: PAPER
-    rarity: MYTHIC
+    rarity: PEERLESS
     custom-model-data: 31005
     generate-uuid: true
     equipment:

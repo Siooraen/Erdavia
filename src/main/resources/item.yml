@@ -263,9 +263,9 @@ rarities:
   LEGENDARY:
     display-name: "@lang:item.rarities.LEGENDARY"
     color: "&x&f&f&d&b&8&1"
-  MYTHIC:
-    display-name: "@lang:item.rarities.MYTHIC"
-    color: "&5"
+  PEERLESS:
+    display-name: "@lang:item.rarities.PEERLESS"
+    color: "&x&f&f&6&5&6&5"
   # Required rarity used by the craft module. Missing entries are configuration errors.
   CRAFTED:
     display-name: "@lang:item.rarities.CRAFTED"

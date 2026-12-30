@@ -25,7 +25,7 @@ Linux/macOS：
 ./gradlew build
 ```
 
-构建同时输出 `dist/Erdavia-1.7.3.jar` 和 `dist/Erdavia-Pack-26.1.2.zip`。离线构建可将 `paperLibraries` 指向 Paper 26.1.2 build 74 的 libraries 目录，路径包含中文时推荐设置环境变量 `ORG_GRADLE_PROJECT_paperLibraries`。Paper 和 Adventure 由服务端提供。
+构建同时输出 `dist/Erdavia-1.7.4.jar` 和 `dist/Erdavia-Pack-26.1.2.zip`。离线构建可将 `paperLibraries` 指向 Paper 26.1.2 build 74 的 libraries 目录，路径包含中文时推荐设置环境变量 `ORG_GRADLE_PROJECT_paperLibraries`。Paper 和 Adventure 由服务端提供。
 
 ## 地图与装备展示
 

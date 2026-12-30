@@ -35,7 +35,7 @@ item:
     RARE: "&x&9&2&c&a&f&f稀有"
     EPIC: "&x&e&0&a&6&f&f史诗"
     LEGENDARY: "&x&f&f&d&b&8&1传说"
-    MYTHIC: "&5神话"
+    PEERLESS: "&x&f&f&6&5&6&5无双"
     CRAFTED: "&3自制"
   stats:
     damage: "伤害"

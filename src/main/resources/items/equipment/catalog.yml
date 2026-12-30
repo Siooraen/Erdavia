@@ -163,7 +163,7 @@ items:
     name: "@lang:item.catalog.storm-totem"
     description: ["@lang:item.catalog.accessory-lore"]
     material: TOTEM_OF_UNDYING
-    rarity: MYTHIC
+    rarity: PEERLESS
     custom-model-data: 11202
     equipment:
       type: TOTEM

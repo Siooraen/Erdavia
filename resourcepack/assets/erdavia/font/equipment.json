@@ -173,7 +173,7 @@
     },
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/rarity/mythic.png",
+      "file": "erdavia:font/equipment/rarity/peerless.png",
       "height": 17,
       "ascent": 7,
       "chars": [

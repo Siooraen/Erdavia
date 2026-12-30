@@ -1,6 +1,6 @@
 # Guild 模块架构
 
-版本：1.7.3
+版本：1.7.4
 
 Guild 使用玩家 UUID 绑定成员，不绑定 Profile。一个玩家最多加入一个公会。公会拥有六级 Rank：Member、Recruit、Officer、Captain、Chief、Owner；Owner 只有一位，转让后旧 Owner 变为 Chief。
 
