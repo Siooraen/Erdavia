@@ -12,6 +12,39 @@ out vec4 fragColor;
 
 void main() {
     vec4 raw = texture(Sampler0,texCoord0);
+    if (kind == 7 || kind == 8) {
+        ivec3 rgb = ivec3(round(raw.rgb * 255.0));
+        int ink = (rgb.r << 16) | (rgb.g << 8) | rgb.b;
+        bool plate = kind == 7 && (ink == 0xc2a477 || ink == 0x755440 ||
+            ink == 0x37303a || ink == 0x48363a || ink == 0xf4d297 || ink == 0xd9ab6c);
+        if (!plate && raw.a > 0.1) {
+            float d = abs(atlasPoint.x - mix(-1.18, 1.18, atlasPoint.y));
+            float light = d < 0.075 ? 0.88 : (d < 0.15 ? 0.47 : (d < 0.225 ? 0.14 : 0.0));
+            raw.rgb = mix(raw.rgb, vec3(1.0, 0.98, 0.91), light);
+        }
+    }
+    if (kind == 9 || kind == 10) {
+        float w = kind == 9 ? 16.0 : 26.0;
+        vec2 p = atlasPoint * vec2(w + 2.0, 6.0) - 1.0;
+        float q = vertexColor.r;
+        float filled = clamp((q*w - p.x) / max(fwidth(p.x), 0.0001) + 0.5, 0.0, 1.0);
+        vec3 low = vec3(255,100,101), mid = vec3(255,207,84), high = vec3(88,232,149);
+        vec3 tint = q < 0.5 ? mix(low,mid,q*2.0) : mix(mid,high,2.0*q-1.0);
+        bool side = p.x < 0.0 || p.x >= w;
+        bool rim = p.y < 0.0 || p.y >= 4.0;
+        if (side && rim) discard;
+        vec3 c = vec3(12,17,28);
+        if (side || rim) {
+            if (q <= 0.0) c = p.x < 0.0 ? low : vec3(136,62,74);
+            if (q >= 1.0) c = p.x >= w ? vec3(166,255,210) : vec3(34,134,91);
+        } else {
+            vec3 rail = p.y < 1.0 ? vec3(68,72,89) : (p.y >= 3.0 ? vec3(37,41,54) : vec3(49,54,72));
+            vec3 face = p.y < 1.0 ? mix(tint,vec3(255.0),0.38) : (p.y >= 3.0 ? tint*0.66 : tint);
+            c = mix(mix(rail,tint,q <= 0.0 ? 0.33 : 0.075), face, filled);
+        }
+        fragColor = vec4(c / 255.0, vertexColor.a) * ColorModulator;
+        return;
+    }
     if (kind == 6) {
         // 80 px inside an 84 px glyph. Side bearings and corner markers stay invisible.
         vec2 p = atlasPoint * vec2(84.0, 8.0) - vec2(2.0);

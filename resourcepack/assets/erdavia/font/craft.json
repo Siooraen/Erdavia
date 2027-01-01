@@ -1,0 +1,796 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/smithing.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/woodworking.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/armoring.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/tailoring.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/jewelcrafting.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/alchemy.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/trade/cooking.png",
+      "height": 7,
+      "ascent": 7,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/stars/common.png",
+      "height": 9,
+      "ascent": 9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_ore.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_wood.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_plant.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_fish.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_core.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/common_silk.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/stars/fine.png",
+      "height": 9,
+      "ascent": 9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_ore.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_wood.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_plant.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_fish.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_core.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/fine_silk.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/stars/superior.png",
+      "height": 9,
+      "ascent": 9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_ore.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_wood.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_plant.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_fish.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_core.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/supply/superior_silk.png",
+      "height": 20,
+      "ascent": 20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_a.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_b.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_c.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_d.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_e.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/above_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/below_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/left_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/right_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/adjacent_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/not_adjacent_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/diagonal_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/all_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_row_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/craft/area/same_column_f.png",
+      "height": 17,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

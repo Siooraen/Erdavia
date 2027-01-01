@@ -2,7 +2,12 @@
 enabled: true
 # Turn on only when the server distributes the pack. Local packs do not report a status.
 require-server-pack: false
-content-lines: 14
+# Only the player turning a Lore page hears this sound.
+page-turn-sound:
+  enabled: true
+  sound: "minecraft:item.book.page_turn"
+  volume: 0.55
+  pitch: 1.0
 templates: [default, compact, roll-quality]
 crafted: true
 # Display order of the five icons, left to right.

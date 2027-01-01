@@ -2,6 +2,7 @@ package com.erdavia.module.item
 
 import com.erdavia.module.craft.CraftModule
 import com.erdavia.module.item.hud.EquipmentHud
+import com.erdavia.module.item.hud.SupplyHud
 import com.erdavia.util.setModelData
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -61,6 +62,13 @@ object ItemViewRenderer {
         unidentified?.material?.let(Material::matchMaterial)?.let { clone.type = it }
         val meta = clone.itemMeta ?: return null
         if (unidentified != null) meta.setModelData(unidentified.customModelData)
+        if (viewer != null && definition is MaterialItemDefinition) {
+            supply(definition, viewer)?.let { style ->
+                SupplyHud(viewer, definition, data, rarity, style).apply(meta)
+                clone.itemMeta = meta
+                return clone
+            }
+        }
         val hud = hud(view, viewer)
         if (hud != null) {
             hud.apply(meta)
@@ -75,6 +83,10 @@ object ItemViewRenderer {
         return clone
     }
 
+    private fun supply(definition: ItemDefinition, viewer: Player) =
+        if (definition is MaterialItemDefinition && ItemModule.visuals.enabled && ItemModule.hud.allowsHud(viewer))
+            ItemModule.craftDisplay.supplies[definition.id] else null
+
     private fun hud(view: View, viewer: Player?): EquipmentHud? {
         val gear = view.definition as? EquipmentItemDefinition ?: return null
         if (viewer == null || !ItemModule.visuals.enabled || gear.requiresIdentification && !view.data.identified) return null
@@ -84,6 +96,7 @@ object ItemViewRenderer {
 
     fun pageCount(source: ItemStack, viewer: Player? = null): Int {
         val view = resolve(source) ?: return 0
+        if (viewer != null && supply(view.definition, viewer) != null) return 2
         hud(view, viewer)?.let { return it.pageCount }
         val (data, definition, rarity) = view
         return pages(definition, rarity, data, viewer).size

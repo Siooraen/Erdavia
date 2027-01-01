@@ -1,4 +1,5 @@
 #version 330
+#moj_import <minecraft:globals.glsl>
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 #moj_import <minecraft:projection.glsl>
@@ -29,13 +30,43 @@ void main() {
     // Match the reserved HudText.raised palette only in orthographic GUI rendering.
     if (ProjMat[3][3] >= 0.5) {
         int tagColor = (code.r << 16) | (code.g << 8) | code.b;
-        // Weapon rarity, slash and type share the same two-pixel offset.
+        // Rarity ribbon: align its top with the weapon title, independently of the icon.
+        if (tagColor == 0xf7fbfd) {
+            gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, 6.0, 0.0), 1.0);
+            vertexColor = vec4(sample_lightmap(Sampler2, UV2).rgb, Color.a);
+            return;
+        }
+        // BakedSheetGlyph quad order in 26.1.2: TL, BL, BR, TR.
+        if (tagColor >= 0xf7fbfa && tagColor <= 0xf7fbfc) {
+            int cornerId = gl_VertexID & 3;
+            vec2 uv = vec2(cornerId >= 2 ? 1.0 : 0.0, cornerId == 1 || cornerId == 2 ? 1.0 : 0.0);
+            float cycle = fract(GameTime * 300.0);
+            vertexColor = vec4(sample_lightmap(Sampler2, UV2).rgb, Color.a);
+            if (tagColor == 0xf7fbfc) {
+                float press = smoothstep(0.55, 0.565, cycle) * (1.0 - smoothstep(0.60, 0.615, cycle));
+                gl_Position = ProjMat * ModelViewMat * vec4(Position + vec3(0.0, (1.0 - uv.y) * press, 0.0), 1.0);
+            } else if (cycle < 0.20) {
+                kind = tagColor == 0xf7fbfa ? 7 : 8;
+                atlasPoint = vec2(uv.x - uv.y, cycle * 5.0);
+            }
+            return;
+        }
+        // Move 9 px stars from the first Lore row onto the title: 12 px row gap + 1 px title lift - 2 px ascent difference.
+        if (tagColor == 0xf7fbf9) {
+            gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, 11.0, 0.0), 1.0);
+            vertexColor = vec4(sample_lightmap(Sampler2, UV2).rgb, Color.a);
+            return;
+        }
+        // Equipment and supply subtitles share the same two-pixel offset.
         if (tagColor == 0xf7f5ed ||
             tagColor == 0x94e897 ||
             tagColor == 0x91cbfd ||
             tagColor == 0xe3a7fd ||
             tagColor == 0xfcda83 ||
             tagColor == 0xfc6467 ||
+            tagColor == 0xd2d0cf ||
+            tagColor == 0x74d9af ||
+            tagColor == 0xfccb72 ||
             tagColor == 0x03aba8 ||
             tagColor == 0xa19ea7 ||
             tagColor == 0xe5e0d1) {
@@ -53,6 +84,9 @@ void main() {
             tagColor == 0xe1a4fc ||
             tagColor == 0xfed982 ||
             tagColor == 0xfe6766 ||
+            tagColor == 0xd0d3ce ||
+            tagColor == 0x76daae ||
+            tagColor == 0xfec873 ||
             tagColor == 0x01a8a9) {
             gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, 1.0, 0.0), 1.0);
             vertexColor.rgb = vec3(code ^ ivec3(1,2,3)) / 255.0 * sample_lightmap(Sampler2, UV2).rgb;
@@ -60,11 +94,20 @@ void main() {
         }
     }
     // Dedicated quality glyph: FE 61 pp, pp is the integer percentage.
-    if (code.r == 254 && code.g == 97 && code.b <= 100 && ProjMat[3][3] >= 0.5) {
+    if (code.r == 254 && (code.g == 97 || code.g == 98 || (code.g >= 108 && code.g <= 111)) && code.b <= 100 && ProjMat[3][3] >= 0.5) {
         ivec2 sizePx = textureSize(Sampler0, 0);
         ivec2 uvPx = clamp(ivec2(floor(UV0 * vec2(sizePx))), ivec2(0), sizePx - ivec2(1));
         ivec3 tag = ivec3(round(texelFetch(Sampler0, uvPx, 0).rgb * 255.0));
-        if (tag.r == 17 && tag.g == 91 && tag.b >= 209 && tag.b <= 212) {
+        if (code.g >= 98 && tag.r == 17 && tag.g == 91 && tag.b >= 213 && tag.b <= 220) {
+            int edgeId = tag.b - 213;
+            kind = edgeId < 4 ? 9 : 10;
+            atlasPoint = vec2(edgeId & 1, (edgeId >> 1) & 1);
+            if (kind == 10) {
+                float lift = code.g == 98 ? 12.0 : float(code.g - 98);
+                gl_Position = ProjMat * ModelViewMat * vec4(Position - vec3(0.0, lift, 0.0), 1.0);
+            }
+            vertexColor = vec4(float(code.b) / 100.0, 0.0, 0.0, Color.a);
+        } else if (tag.r == 17 && tag.g == 91 && tag.b >= 209 && tag.b <= 212) {
             kind = 6;
             int edge = tag.b - 209;
             atlasPoint = vec2(edge & 1, edge >> 1);

@@ -25,6 +25,7 @@ object ItemListener {
             if (data != null && pageCount > 1) {
                 event.isCancelled = true
                 ItemPageState.next(player, data, pageCount)
+                ItemModule.hud.pageTurnSound?.play(player)
                 ItemModule.refreshPlayerView(player)
                 return
             }

@@ -1,3 +1,6 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import groovy.json.JsonOutput
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
@@ -84,10 +87,66 @@ tasks.jar {
     destinationDirectory.set(layout.projectDirectory.dir("dist"))
 }
 
+// The client draws a 12 px surround. Keep 9 visible pixels on all sides,
+// regardless of the transparent gutters in individual tooltip source sheets.
+val tooltipPath = "assets/erdavia/textures/gui/sprites/tooltip"
+val tooltipOutput = layout.buildDirectory.dir("generated/tooltip")
+val packTooltipFrames by tasks.registering {
+    val source = layout.projectDirectory.dir("resourcepack/$tooltipPath")
+    val gutter = 3
+    inputs.dir(source)
+    inputs.property("gutter", gutter)
+    outputs.dir(tooltipOutput)
+    doLast {
+        val out = tooltipOutput.get().asFile
+        out.listFiles()?.filter { it.isFile && !source.file(it.name).asFile.exists() }?.forEach { it.delete() }
+        out.mkdirs()
+        val yaml = Yaml(SafeConstructor(LoaderOptions()))
+        val frames = source.asFile.listFiles().orEmpty().filter { it.name.endsWith("_frame.png") }
+        check(frames.isNotEmpty())
+        for (file in frames) {
+            val frame = ImageIO.read(file)
+            val w = frame.width
+            val h = frame.height
+            val left = (0 until w).first { frame.getRGB(it, h / 2) ushr 24 != 0 }
+            val top = (0 until h).first { frame.getRGB(w / 2, it) ushr 24 != 0 }
+            val dx = gutter - left
+            val dy = gutter - top
+            val width = w + 2 * dx
+            val height = h + 2 * dy
+            for (part in listOf(file, file.resolveSibling(file.name.removeSuffix("_frame.png") + "_background.png"))) {
+                val original = if (part == file) frame else ImageIO.read(part)
+                check(original.width == w && original.height == h)
+                val canvas = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+                // Repack without scaling and fail if a corner ornament would be clipped.
+                for (y in 0 until h) for (x in 0 until w) {
+                    val rgba = original.getRGB(x, y)
+                    if (rgba ushr 24 != 0) canvas.setRGB(x + dx, y + dy, rgba)
+                }
+                ImageIO.write(canvas, "png", out.resolve(part.name))
+                val meta = part.resolveSibling(part.name + ".mcmeta")
+                val root = yaml.load<Map<String, Map<String, MutableMap<String, Any>>>>(meta.readText())
+                val scale = root.getValue("gui").getValue("scaling")
+                check(scale["type"] == "nine_slice" && scale["width"] == w && scale["height"] == h)
+                val border = scale.getValue("border")
+                fun edge(key: String) = if (border is Int) border else (border as Map<*, *>)[key] as Int
+                scale["width"] = width
+                scale["height"] = height
+                scale["border"] = mapOf(
+                    "left" to edge("left") + dx, "right" to edge("right") + dx,
+                    "top" to edge("top") + dy, "bottom" to edge("bottom") + dy,
+                )
+                out.resolve(meta.name).writeText(JsonOutput.toJson(root))
+            }
+        }
+    }
+}
+
 val equipmentPack by tasks.registering(Zip::class) {
     group = "build"
     description = "Bundle the matching map, fonts, tooltip sprites and shaders."
-    from("resourcepack")
+    from("resourcepack") { exclude("$tooltipPath/*_frame.png*", "$tooltipPath/*_background.png*") }
+    from(packTooltipFrames) { into(tooltipPath) }
     archiveFileName.set("Erdavia-Pack-26.1.2.zip")
     destinationDirectory.set(layout.projectDirectory.dir("dist"))
     isPreserveFileTimestamps = false

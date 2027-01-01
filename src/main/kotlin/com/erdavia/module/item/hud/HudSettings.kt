@@ -4,9 +4,9 @@ import com.erdavia.module.item.EquipmentItemDefinition
 import com.erdavia.module.item.ItemSettings
 import com.erdavia.module.language.LanguageModule
 import com.erdavia.util.ConfigurationUtil.requiredBoolean
-import com.erdavia.util.ConfigurationUtil.requiredInt
 import com.erdavia.util.ConfigurationUtil.requiredSection
 import com.erdavia.util.ConfigurationUtil.requiredStringList
+import com.erdavia.util.UiSoundSettings
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import taboolib.module.configuration.Configuration
@@ -14,7 +14,9 @@ import taboolib.module.configuration.Configuration
 internal class HudSettings(config: Configuration, settings: ItemSettings) {
     private val enabled = config.requiredBoolean("enabled")
     private val requirePack = config.requiredBoolean("require-server-pack")
-    val pageSize = config.requiredInt("content-lines").also { require(it in 12..24) }
+    val pageTurnSound = if (config.contains("page-turn-sound")) {
+        UiSoundSettings.readEvent(config, "page-turn-sound")
+    } else null
     private val templates = config.requiredStringList("templates").toSet()
     private val crafted = config.requiredBoolean("crafted")
     val skills = config.requiredStringList("skills").also {
@@ -37,7 +39,9 @@ internal class HudSettings(config: Configuration, settings: ItemSettings) {
         if (enabled) require(skills.all { it in settings.requirements.skills }) { "Missing HUD skill in item.yml" }
     }
 
+    fun allowsHud(player: Player) = enabled && (!requirePack || player.hasResourcePack())
+
     fun accepts(player: Player, definition: EquipmentItemDefinition, isCrafted: Boolean): Boolean =
-        enabled && (!requirePack || player.hasResourcePack()) &&
+        allowsHud(player) &&
             (if (isCrafted) crafted else definition.identifiedDisplay.id in templates)
 }

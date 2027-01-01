@@ -2,6 +2,9 @@ package com.erdavia.module.item.hud
 
 import com.erdavia.module.item.*
 import com.erdavia.module.item.type.EquipmentCategory
+import com.erdavia.module.item.type.EquipmentKind
+import com.erdavia.module.item.hud.HudText.HEADER_INSET
+import com.erdavia.module.item.hud.HudText.LABEL_X
 import com.erdavia.module.item.hud.HudText.Face
 import com.erdavia.module.item.hud.HudText.GOLD
 import com.erdavia.module.item.hud.HudText.GRAY
@@ -11,6 +14,7 @@ import com.erdavia.module.item.hud.HudText.RED
 import com.erdavia.module.item.hud.HudText.WIDTH
 import com.erdavia.module.item.hud.HudText.plain
 import com.erdavia.module.item.hud.HudText.row
+import com.erdavia.module.item.hud.HudText.divider
 import com.erdavia.module.item.hud.HudText.width
 import com.erdavia.module.language.LanguageModule
 import com.erdavia.module.player.PlayerModule
@@ -27,19 +31,36 @@ internal class EquipmentHud(
     private val rarity: ItemRarity,
     private val data: ManagedItemData,
 ) {
+    private data class HeaderIcon(val index: Int, val left: Int, val advance: Int)
+
     companion object {
         val skills = listOf("AGILITY", "STRENGTH", "VITALITY", "INTELLIGENCE", "DEXTERITY")
             .withIndex().associate { it.value to it.index }
-        private val types = "bow spear sword wand dagger totem crossbow helmet chestplate leggings boots necklace bracelet ring".split(' ')
+        // Match the visible 20 px square, compensating for each bitmap's transparent columns.
+        private val icons = mapOf(
+            EquipmentKind.BOW to HeaderIcon(0, -1, 22),
+            EquipmentKind.SPEAR to HeaderIcon(1, -1, 21),
+            EquipmentKind.SWORD to HeaderIcon(2, -1, 21),
+            EquipmentKind.WAND to HeaderIcon(3, -2, 23),
+            EquipmentKind.DAGGER to HeaderIcon(4, -1, 22),
+            EquipmentKind.TOTEM to HeaderIcon(5, -1, 22),
+            EquipmentKind.CROSSBOW to HeaderIcon(6, -3, 24),
+            EquipmentKind.HELMET to HeaderIcon(7, -1, 23),
+            EquipmentKind.CHESTPLATE to HeaderIcon(8, 0, 21),
+            EquipmentKind.LEGGINGS to HeaderIcon(9, -1, 21),
+            EquipmentKind.BOOTS to HeaderIcon(10, -1, 22),
+            EquipmentKind.NECKLACE to HeaderIcon(11, 0, 20),
+            EquipmentKind.BRACELET to HeaderIcon(12, -1, 23),
+            EquipmentKind.RING to HeaderIcon(13, 0, 21),
+        )
         private val tiers = listOf("common", "unique", "rare", "legendary", "epic", "peerless", "crafted")
-        private val advances = listOf(20, 19, 19, 19, 20, 20, 19, 18, 19, 17, 19, 18, 18, 18)
-        private val divider = row { art((WIDTH - 77) / 2, 43, 77) }
     }
 
     private val id = viewer.uniqueId
     private val settings = ItemModule.settings
     private val display = settings.display
     private val stats = ItemModule.rolledStats(gear, data)
+    private val overall = ItemRoller.overallPercentage(stats)
     private val description = if (gear.description.isEmpty()) emptyList() else {
         val rendered = ItemLoreRenderer.renderEquipmentLore(
             listOf("{description}"), gear, rarity, data, display.baseStatsLore, display.baseStatLine,
@@ -51,27 +72,27 @@ internal class EquipmentHud(
 
     private fun local(value: String) = LanguageModule.resolve(id, value)
     private fun message(key: String) = LanguageModule.text(id, "item.hud.$key")
-    private val kind = types.indexOf(gear.equipmentType.id.lowercase(Locale.ROOT))
+    private val mainIcon = icons.getValue(gear.equipmentType)
     private val tier = tiers.indexOf(rarity.id.lowercase(Locale.ROOT))
     private val tint = ItemModule.hud.colors.getValue(rarity.id)
 
     private val titleFace = if (gear.equipmentCategory == EquipmentCategory.WEAPON) Face.WEAPON_TITLE else Face.BODY
     private val weapon = titleFace == Face.WEAPON_TITLE
-    private val inset = if (weapon) 24 else 21
     private val titles = ItemVisuals.wrap(
-        plain(local(gear.name)), ItemModule.visuals, WIDTH - 2 * inset, titleFace::advance,
+        plain(local(gear.name)), ItemModule.visuals, if (overall == null) WIDTH - 2 * HEADER_INSET else WIDTH - HEADER_INSET - 12 - HudText.TOTAL_WIDTH - 5, titleFace::advance,
     )
 
     // Only Lore contains sprites. The selected-item overlay reuses the name.
     private fun subheader() = row {
-        if (kind >= 0) art(if (weapon) 1 else 0, kind, advances[kind])
+        art(mainIcon.left, mainIcon.index, mainIcon.advance, if (weapon) 0xF7FBFA else 0xF7FBFB)
+        overall?.let {
+            val raisedTitle = HudText.raised(tint) != tint
+            total(HEADER_INSET + width(titles.last(), titleFace) + 5, it, raisedTitle, titles.size > 1)
+        }
         val name = plain(local(rarity.displayName))
         val type = LanguageModule.text(id, "item.equipment-types.${gear.equipmentType.id}")
-        val mask = if (weapon) HudText.weaponSubtitleMask(tint) else 0
-        label(inset, name, tint xor mask)
-        label(inset + width(name), " / ", GRAY xor mask)
-        label(inset + width(name) + width(" / "), type, IVORY xor mask)
-        if (tier >= 0 && inset + width(name + " / " + type) <= WIDTH - 12) art(WIDTH - 10, 16 + tier, 10)
+        subtitle(HEADER_INSET, name, type, tint)
+        if (tier >= 0 && HEADER_INSET + width(name + " / " + type) <= WIDTH - 12) art(WIDTH - 10, 16 + tier, 10, 0xF7FBFD)
     }
 
     private fun baseRows() = buildList {
@@ -79,10 +100,10 @@ internal class EquipmentHud(
             val speedKey = "item.hud.speeds.$speed"
             val value = LanguageModule.definition(viewer).messages[speedKey] ?: local(settings.attackSpeeds.getValue(speed))
             add(row {
-                icon(0, "attack-speed")
+                bodyIcon("attack-speed")
                 val title = message("speed")
-                label(9, title)
-                label(12 + width(title), value, GOLD)
+                label(LABEL_X, title)
+                label(LABEL_X + 3 + width(title), value, GOLD)
             })
         }
         val byId = gear.baseStats.associateBy { it.statId }
@@ -92,9 +113,9 @@ internal class EquipmentHud(
             val value = if (base.maximum == base.value) base.value.toInt().toString()
                 else "${base.value.toInt()}-${base.maximum.toInt()}"
             add(row {
-                icon(0, key)
-                label(9, title)
-                label(12 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN, Face.BODY)
+                bodyIcon(key)
+                label(LABEL_X, title)
+                label(LABEL_X + 3 + width(title), value + metadata.valueSuffix, if (base.value < 0) RED else GREEN, Face.BODY)
             })
         }
     }
@@ -157,73 +178,47 @@ internal class EquipmentHud(
     private fun statRows() = buildList {
         stats.sortedBy { ItemModule.hud.statOrder.getValue(it.definition.id) }.forEach { stat ->
             val title = plain(local(stat.definition.displayName))
-            val roll = if (stat.range.fixed) message("fixed") else "${ItemRoller.percentage(stat)}%"
+            val fixed = if (stat.range.fixed) message("fixed") else null
             val value = ItemLoreRenderer.displayStatValue(stat)
             val gap = maxOf(34, width(value, Face.BODY) + 3)
 
-            val fits = width(title) + 3 + width(roll) + gap <= WIDTH
+            val fits = width(title) + 3 + (fixed?.let { width(it) } ?: HudText.STAT_WIDTH) + gap <= WIDTH
             if (!fits) ItemVisuals.wrap(title, ItemModule.visuals, WIDTH, Face.BODY::advance)
                 .forEach { add(row { label(0, it) }) }
             add(row {
                 if (fits) label(0, title)
-                right(roll, GRAY, gap)
+                if (fixed != null) right(fixed, 0x606060, gap)
+                else put(WIDTH - gap - HudText.STAT_WIDTH, HudText.bar(ItemRoller.percentage(stat)), HudText.STAT_WIDTH)
                 right(value, IVORY)
             })
         }
     }
 
-    private fun qualityRows(): List<Component> {
-        val q = ItemRoller.overallPercentage(stats) ?: return emptyList()
-        return listOf(row {
-            label(0, message("quality"), GOLD)
-            put(36, HudText.quality(q, compact = true), 64)
-            right("$q%", tint)
-        })
-    }
-
-    // Keep each short section intact, especially the icons and their point values.
-    // A separator belongs only between two sections on the same page.
-    private val pageSize = (ItemModule.hud.pageSize - titles.lastIndex).coerceAtLeast(4)
-    private val primary = buildList<List<Component>> {
-        var page = mutableListOf<Component>()
-        for (section in listOf(baseRows(), requirements(), statRows(), qualityRows())) {
-            for (part in section.chunked(pageSize)) {
-                if (page.isNotEmpty() && page.size + 1 + part.size > pageSize) {
-                    add(page)
-                    page = mutableListOf()
-                }
-                if (page.isNotEmpty()) page.add(divider)
-                page.addAll(part)
-            }
-        }
-        if (page.isNotEmpty() || isEmpty()) add(page)
-    }
-    private val details = description.chunked(pageSize - 1)
-    val pageCount = primary.size + details.size
+    val pageCount = if (description.isEmpty()) 1 else 2
 
     fun apply(meta: ItemMeta) {
         val page = ItemPageState.current(viewer, data, pageCount)
         val lines = mutableListOf<Component>()
-        titles.drop(1).forEach { name -> lines += row { label(inset, name, tint, titleFace) } }
+        titles.drop(1).forEach { name -> lines += row { label(HEADER_INSET, name, HudText.raised(tint), titleFace) } }
         lines += subheader()
-        if (page < primary.size) lines += primary[page] else {
-            lines += row { icon(0, "recipe"); label(9, message("description"), GOLD) }
-            details[page - primary.size].forEach { line -> lines += row { label(0, line) } }
+        if (page == 0) {
+            val start = lines.size
+            for (section in listOf(baseRows(), requirements(), statRows())) {
+                if (section.isEmpty()) continue
+                if (lines.size > start) lines += divider
+                lines += section
+            }
+        } else {
+            lines += row { bodyIcon("recipe"); label(LABEL_X, message("description"), GOLD) }
+            description.forEach { line -> lines += row { label(0, line) } }
         }
         if (pageCount > 1 || data.rerolls != null) lines += row {
             data.rerolls?.let { label(0, LanguageModule.text(id, "item.hud.rerolls", "amount" to it), GRAY, Face.BODY) }
-            if (pageCount > 1) {
-                val dots = minOf(pageCount, 7)
-                val first = (page - dots / 2).coerceIn(0, pageCount - dots)
-                repeat(dots) { index ->
-                    art(WIDTH - 9 - (dots - index) * 7, if (first + index == page) 45 else 46, 6)
-                }
-                art(WIDTH - 7, 44, 7)
-            }
+            pagination(page, pageCount)
         }
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE)
         ItemModule.visuals.themes[rarity.id]?.let { meta.setTooltipStyle(it) }
-        meta.displayName(HudText.title(titles.first(), tint, titleFace, inset))
+        meta.displayName(HudText.title(titles.first(), tint, titleFace, HEADER_INSET))
         meta.lore(lines)
     }
 }

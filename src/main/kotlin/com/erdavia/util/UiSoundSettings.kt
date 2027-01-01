@@ -22,6 +22,11 @@ data class UiSoundSettings(
         if (enabled) player.playSound(player.location, sound, volume, pitch)
     }
 
+    /** A client sound event may be provided by a resource pack instead of the server registry. */
+    data class Event(val id: String, val volume: Float, val pitch: Float) {
+        fun play(player: Player) = player.playSound(player.location, id, volume, pitch)
+    }
+
     companion object {
         val DISABLED = UiSoundSettings(false, Sound.UI_BUTTON_CLICK, 1f, 1f)
 
@@ -31,17 +36,28 @@ data class UiSoundSettings(
         }
 
         fun read(config: Configuration, path: String): UiSoundSettings {
+            val event = readEvent(config, path) ?: return DISABLED
+            val sound = Registry.SOUNDS[requireNotNull(NamespacedKey.fromString(event.id))]
+                ?: error("Unknown UI sound '${event.id}' at '$path.sound'.")
+            return UiSoundSettings(true, sound, event.volume, event.pitch)
+        }
+
+        fun readEvent(config: Configuration, path: String): Event? {
             val enabled = config.requiredBoolean("$path.enabled")
-            if (!enabled) return DISABLED
+            if (!enabled) return null
             val name = config.requiredString("$path.sound").trim()
             val key = NamespacedKey.fromString(name.lowercase(Locale.ROOT))
-            val sound = key?.let { Registry.SOUNDS[it] } ?: byName[name.uppercase(Locale.ROOT)]
-                ?: error("Unknown UI sound '$name' at '$path.sound'.")
+            val id = when {
+                key != null && key.namespace != "minecraft" -> key.toString()
+                key != null && Registry.SOUNDS[key] != null -> key.toString()
+                else -> byName[name.uppercase(Locale.ROOT)]?.key?.toString()
+                    ?: error("Unknown UI sound '$name' at '$path.sound'.")
+            }
             val volume = config.requiredDouble("$path.volume").toFloat()
             val pitch = config.requiredDouble("$path.pitch").toFloat()
             require(volume.isFinite() && volume >= 0f) { "$path.volume must be finite and non-negative." }
             require(pitch.isFinite() && pitch > 0f) { "$path.pitch must be finite and positive." }
-            return UiSoundSettings(true, sound, volume, pitch)
+            return Event(id, volume, pitch)
         }
     }
 }

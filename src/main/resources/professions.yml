@@ -1,0 +1,82 @@
+# Packet display only. Item IDs refer to items/material/*.yml.
+display:
+  crafting:
+    order: [SMITHING, WOODWORKING, ARMORING, TAILORING, JEWELCRAFTING, ALCHEMY, COOKING]
+    columns: 4
+    spacing: 3
+    name-color: "#AAAAAA"
+  gathering:
+    order: [MINING, WOODCUTTING, HARVESTING, FISHING]
+items:
+  titan_ore:
+    kind: MATERIAL
+    quality: COMMON
+    icon: ore
+    trades: [SMITHING, ARMORING, JEWELCRAFTING]
+    level: 25
+    source: "@lang:supply.src-titan_ore"
+    gathering: MINING
+  swift_fiber:
+    kind: MATERIAL
+    quality: FINE
+    icon: plant
+    trades: [WOODWORKING, TAILORING]
+    level: 12
+    source: "@lang:supply.src-swift_fiber"
+    gathering: HARVESTING
+  visuals_material:
+    kind: MATERIAL
+    quality: FINE
+    icon: ore
+    trades: [SMITHING, JEWELCRAFTING]
+    level: 50
+    source: "@lang:supply.src-visuals_material"
+    gathering: MINING
+  sturdy_binding:
+    kind: INGREDIENT
+    quality: COMMON
+    icon: silk
+    trades: [ARMORING, TAILORING]
+    level: 10
+    source: "@lang:supply.src-sturdy_binding"
+    description: ["@lang:supply.desc-sturdy_binding"]
+    durability: 12
+  celestial_core:
+    kind: INGREDIENT
+    quality: SUPERIOR
+    icon: core
+    trades: [SMITHING, WOODWORKING, JEWELCRAFTING]
+    level: 45
+    source: "@lang:supply.src-celestial_core"
+    description: ["@lang:supply.desc-celestial_core"]
+    durability: -35
+    # Optional display-only overrides: skill-deltas: { STRENGTH: -5 }
+    area: adjacent
+    efficiency: 25
+  assassin_venom:
+    kind: INGREDIENT
+    quality: SUPERIOR
+    icon: core
+    trades: [ALCHEMY, COOKING]
+    level: 38
+    source: "@lang:supply.src-assassin_venom"
+    description: ["@lang:supply.desc-assassin_venom"]
+    seconds: 45
+  refined_arcane_dust:
+    kind: INGREDIENT
+    quality: FINE
+    icon: ore
+    trades: [SMITHING, WOODWORKING]
+    level: 20
+    source: "@lang:supply.src-refined_arcane_dust"
+    description: ["@lang:supply.desc-refined_arcane_dust"]
+    durability: -8
+  sage_ink:
+    kind: INGREDIENT
+    quality: FINE
+    icon: plant
+    trades: [ALCHEMY, COOKING]
+    level: 26
+    source: "@lang:supply.src-sage_ink"
+    description: ["@lang:supply.desc-sage_ink"]
+    seconds: 30

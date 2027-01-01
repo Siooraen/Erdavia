@@ -2,6 +2,7 @@ package com.erdavia.module.item
 
 import com.erdavia.core.module.ErdaviaModule
 import com.erdavia.module.item.hud.HudSettings
+import com.erdavia.module.item.hud.CraftDisplay
 import com.erdavia.module.item.type.ItemCategory
 import com.erdavia.module.item.type.ItemTypeRegistry
 import org.bukkit.Bukkit
@@ -37,7 +38,12 @@ object ItemModule : ErdaviaModule {
     lateinit var hudConfig: Configuration
         private set
 
+    @Config("professions.yml")
+    lateinit var professionConfig: Configuration
+        private set
+
     private data class Catalog(
+        val craftDisplay: CraftDisplay,
         val hud: HudSettings,
         val settings: ItemSettings,
         val visuals: ItemVisualSettings,
@@ -48,6 +54,7 @@ object ItemModule : ErdaviaModule {
     private lateinit var catalog: Catalog
     private val scheduledViewRefreshes = ConcurrentHashMap.newKeySet<java.util.UUID>()
 
+    internal val craftDisplay get() = catalog.craftDisplay
     internal val hud: HudSettings get() = catalog.hud
     val visuals: ItemVisualSettings get() = catalog.visuals
     val settings: ItemSettings get() = catalog.settings
@@ -64,6 +71,7 @@ object ItemModule : ErdaviaModule {
         config.reload()
         visualConfig.reload()
         hudConfig.reload()
+        professionConfig.reload()
         loadConfiguration()
         Bukkit.getOnlinePlayers().forEach(Player::updateInventory)
     }
@@ -192,7 +200,10 @@ object ItemModule : ErdaviaModule {
         val loadedVisuals = ItemVisualSettings.from(visualConfig)
         val loadedSettings = ItemSettings.from(config)
         val loadedDefinitions = ItemDefinitionRepository.load(itemsDirectory(), loadedSettings)
-        catalog = Catalog(HudSettings(hudConfig, loadedSettings), loadedSettings, loadedVisuals, loadedDefinitions)
+        catalog = Catalog(
+            CraftDisplay(professionConfig, loadedSettings.requirements.skills.keys),
+            HudSettings(hudConfig, loadedSettings), loadedSettings, loadedVisuals, loadedDefinitions,
+        )
     }
 
     private fun Int?.orZero(): Int = this ?: 0

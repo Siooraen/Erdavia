@@ -536,7 +536,7 @@ object ItemLoreRenderer {
         return "$color$sign$magnitude$suffix"
     }
 
-    private fun formatConfiguredValue(value: Double, stat: StatDefinition): String {
+    internal fun formatConfiguredValue(value: Double, stat: StatDefinition): String {
         return formatSignedValue(value.toInt(), stat, includeSuffix = true)
     }
 
@@ -546,7 +546,7 @@ object ItemLoreRenderer {
      * reverse-color semantics, while the separator inherits the first endpoint's
      * value color just like Minecraft item Lore range displays.
      */
-    private fun formatConfiguredRange(
+    internal fun formatConfiguredRange(
         minimum: Double,
         maximum: Double,
         stat: StatDefinition,

@@ -2,11 +2,20 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "erdavia:font/equipment/quality_bar.png",
+      "file": "erdavia:font/equipment/stat_meter.png",
       "height": 6,
       "ascent": 6,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "erdavia:font/equipment/overall_meter.png",
+      "height": 6,
+      "ascent": 6,
+      "chars": [
+        ""
       ]
     }
   ]
